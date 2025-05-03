@@ -20,13 +20,10 @@
 
     <!-- Avatar -->
     <ImageView
-        android:id="@+id/imageAvatar"
-        android:layout_width="100dp"
-        android:layout_height="100dp"
-        android:layout_marginBottom="16dp"
-        android:src=""
-        android:scaleType="centerCrop"
-        android:background="circle_background" />
+        android:id="@+id/imageView5"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:srcCompat="@tools:sample/avatars" />
 
     <!-- Tên người dùng -->
     <TextView
