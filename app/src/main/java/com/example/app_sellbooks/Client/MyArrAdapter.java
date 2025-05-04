@@ -1,7 +1,6 @@
 package com.example.app_sellbooks.Client;
 
 import android.app.Activity;
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -46,7 +45,7 @@ public class MyArrAdapter extends ArrayAdapter<Books> {
         txtBook_name.setText(myBook.getBook_Name());
         TextView txtBook_price = convertView.findViewById(R.id.txtBook_price);
         txtBook_price.setText(String.format("%,.0f đ", myBook.getBook_Price()));
-        TextView txtBook_quanlity = convertView.findViewById(R.id.txtBook_quanlity);
+        TextView txtBook_quanlity = convertView.findViewById(R.id.detail_quanlity);
         txtBook_quanlity.setText(String.valueOf(myBook.getBook_quantity()));
         return  convertView;
     }

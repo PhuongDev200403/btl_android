@@ -1,6 +1,9 @@
 package com.example.app_sellbooks.Client;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ListView;
 
 import androidx.activity.EdgeToEdge;
@@ -15,8 +18,10 @@ import java.util.ArrayList;
 
 public class CartsActivity extends AppCompatActivity {
 
-    int image[] = {R.drawable.book2,R.drawable.book2};
+    int image[] = {R.drawable.book2,R.drawable.book3};
     String book_name[] ={"Sách tiếng Anh","Sách tiếng Hàn"};
+    Double price[]={150000.0,200000.0};
+    int quantity[] = {10, 20};
     ArrayList<Books> ListBook = new ArrayList<>();
     MyArrAdapter myArrAdapter;
     ListView lv;
@@ -33,10 +38,21 @@ public class CartsActivity extends AppCompatActivity {
         lv =findViewById(R.id.listview);
         for (int i= 0;i<book_name.length;i++)
         {
-            ListBook.add(new Books(image[i],book_name[i],15000.0,10 ));
+            ListBook.add(new Books(image[i],book_name[i],price[i],quantity[i] ));
 
         }
         myArrAdapter = new MyArrAdapter(CartsActivity.this,R.layout.layout_items,ListBook);
         lv.setAdapter(myArrAdapter);
+        lv.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                Intent myIntent = new Intent(CartsActivity.this, DetailActivity.class);
+                myIntent.putExtra("image",image[position]);
+                myIntent.putExtra("name",book_name[position]);
+                myIntent.putExtra("price",price[position]);
+                myIntent.putExtra("quantity",quantity[position]);
+                startActivity(myIntent);
+            }
+        });
     }
 }
