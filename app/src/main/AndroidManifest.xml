@@ -13,6 +13,18 @@
         android:theme="@style/Theme.App_SellBooks"
         tools:targetApi="31">
         <activity
+            android:name=".Client.DetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Client.CartsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Client.Order_History"
+            android:exported="false" />
+        <activity
+            android:name=".Client.Account"
+            android:exported="false"/>
+        <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
@@ -20,6 +32,7 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
     </application>
 
