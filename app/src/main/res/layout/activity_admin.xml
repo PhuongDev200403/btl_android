@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     tools:openDrawer="start"
     android:fitsSystemWindows="True"
-    tools:context=".MainActivity">
+    tools:context=".menu_admin">
 
     <include
         layout="@layout/activity_main_content"/>

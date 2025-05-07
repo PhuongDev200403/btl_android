@@ -25,9 +25,6 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    DrawerLayout drawerLayout;
-    ImageButton btn_menu;
-    NavigationView nv_user;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,57 +36,7 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        drawerLayout = findViewById(R.id.main);
-        btn_menu = findViewById(R.id.btn_menu);
-        nv_user = findViewById(R.id.nv_user);
-
-        btn_menu.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                drawerLayout.open();
-            }
-        });
-
-        nv_user.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
-            @Override
-            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-
-                int itemId = item.getItemId();
-
-                if(itemId==R.id.naviMenu){
-                    Toast.makeText(MainActivity.this, "Menu Clicked", Toast.LENGTH_LONG).show();
-                }
-
-                if(itemId==R.id.naviCart){
-                    Toast.makeText(MainActivity.this, "Cart Clicked", Toast.LENGTH_LONG).show();
-                }
-
-                if(itemId==R.id.naviFavourite){
-                    Toast.makeText(MainActivity.this, "Favourite Clicked", Toast.LENGTH_LONG).show();
-                }
-                if(itemId==R.id.naviOrders){
-                    Toast.makeText(MainActivity.this, "Orders Clicked", Toast.LENGTH_LONG).show();
-                }
-                if(itemId==R.id.naviHistory){
-                    Toast.makeText(MainActivity.this, "History Clicked", Toast.LENGTH_LONG).show();
-                }
-                if(itemId==R.id.naviFeedback){
-                    Toast.makeText(MainActivity.this, "Feedback Clicked", Toast.LENGTH_LONG).show();
-                }
-                if(itemId==R.id.naviContact){
-                    Toast.makeText(MainActivity.this, "Contact Clicked", Toast.LENGTH_LONG).show();
-                }
-                if(itemId==R.id.naviShare){
-                    Toast.makeText(MainActivity.this, "Share Clicked", Toast.LENGTH_LONG).show();
-                }
-
-                drawerLayout.close();
-
-                return false;
-            }
-        });
 
     }
-
 
 }
