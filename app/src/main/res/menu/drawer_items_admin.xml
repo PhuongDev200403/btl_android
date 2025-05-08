@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+
+    <group
+        android:id="@+id/gr_ad_1">
+
+        <item
+            android:icon="@drawable/menu_book"
+            android:id="@+id/naviListBooks"
+            android:title="List Books" />
+
+    </group>
+
+    <group
+        android:id="@+id/gr_ad_2">
+        <item
+            android:icon="@drawable/product_management"
+            android:id="@+id/naviProductManagement"
+            android:title="Product Management" />
+        <item
+            android:icon="@drawable/orders"
+            android:id="@+id/naviOrderManagement"
+            android:title="Order Management" />
+        <item
+            android:icon="@drawable/manage_accounts"
+            android:id="@+id/naviUserManagement"
+            android:title="User Management" />
+
+    </group>
+
+    <group>
+        <item
+            android:icon="@drawable/statistics"
+            android:id="@+id/naviStatistics"
+            android:title="Statistics" />
+    </group>
+
+    <group>
+        <item
+            android:id="@+id/log_out"
+            android:title="Log out"
+            />
+    </group>
+
+</menu>
