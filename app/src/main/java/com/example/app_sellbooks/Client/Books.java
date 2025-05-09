@@ -1,50 +1,70 @@
 package com.example.app_sellbooks.Client;
 
 public class Books {
-    private int Book_image;
-    private  String Book_Name;
-    private  Double Book_Price;
-    private int Book_quantity;
+    private String Book_id;
+    private  String title;
+    private  String description;
+    private int quantity;
+    private Double price;
+    private  String imageUrl;
 
-    public int getBook_image() {
-        return Book_image;
-    }
-
-    public void setBook_image(int book_image) {
-        Book_image = book_image;
-    }
-
-    public String getBook_Name() {
-        return Book_Name;
-    }
-
-    public void setBook_Name(String book_Name) {
-        Book_Name = book_Name;
-    }
-
-    public Double getBook_Price() {
-        return Book_Price;
-    }
-
-    public void setBook_Price(Double book_Price) {
-        Book_Price = book_Price;
-    }
-
-    public int getBook_quantity() {
-        return Book_quantity;
-    }
-
-    public void setBook_quantity(int book_quanlity) {
-        Book_quantity = book_quanlity;
+    public Books(String book_id, String title, String description, int quantity, Double price, String imageUrl) {
+        Book_id = book_id;
+        this.title = title;
+        this.description = description;
+        this.quantity = quantity;
+        this.price = price;
+        this.imageUrl = imageUrl;
     }
 
     public Books() {
     }
 
-    public Books(int book_image, String book_Name, Double book_Price, int book_quantity) {
-        Book_image = book_image;
-        Book_Name = book_Name;
-        Book_Price = book_Price;
-        Book_quantity = book_quantity;
+    public String getBook_id() {
+        return Book_id;
+    }
+
+    public void setBook_id(String book_id) {
+        Book_id = book_id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
+
+    public Double getPrice() {
+        return price;
+    }
+
+    public void setPrice(Double price) {
+        this.price = price;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }

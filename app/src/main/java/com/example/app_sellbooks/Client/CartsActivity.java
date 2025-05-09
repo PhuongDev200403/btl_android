@@ -35,7 +35,7 @@ public class CartsActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        lv =findViewById(R.id.listview);
+       /* lv =findViewById(R.id.listview);
         for (int i= 0;i<book_name.length;i++)
         {
             ListBook.add(new Books(image[i],book_name[i],price[i],quantity[i] ));
@@ -53,6 +53,6 @@ public class CartsActivity extends AppCompatActivity {
                 myIntent.putExtra("quantity",quantity[position]);
                 startActivity(myIntent);
             }
-        });
+        });*/
     }
 }
