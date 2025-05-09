@@ -2,21 +2,38 @@ package com.example.app_sellbooks.Client;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.bumptech.glide.Glide;
 import com.example.app_sellbooks.R;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
+
+import java.util.ArrayList;
+import java.util.HashMap;
 
 public class DetailActivity extends AppCompatActivity {
 
     ImageView detail_image;
-    TextView name,price,quantity;
+    TextView d_name,d_price,d_quantity,d_description;
+    Button btn_add,btn_order,btn_plus,btn_minus;
+    ArrayList<Books> arr_books = new ArrayList<>();
+    int current_quantity = 0;
+    String url_image ="";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,21 +46,147 @@ public class DetailActivity extends AppCompatActivity {
             return insets;
         });
         MyMap();
-        Intent intent = getIntent();
-        int image = intent.getIntExtra("image",R.drawable.book0);
-        String name_detail = intent.getStringExtra("name");
-        Double price_detail = intent.getDoubleExtra("price",0.0);
-        int quantity_detail = intent.getIntExtra("quantity",0);
-        detail_image.setImageResource(image);
-        name.setText(name_detail);
-        price.setText(price_detail+"đ");
-        quantity.setText(String.valueOf(quantity_detail));
+        DatabaseReference myData = FirebaseDatabase.getInstance().getReference("books");
+//        Đọc data từ firebase
+        myData.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                arr_books.clear();
+                for (DataSnapshot data : snapshot.getChildren()) {
+                    Books book = data.getValue(Books.class);
+                    if (book != null) {
+                        arr_books.add(book);
+                        // Nếu id là "book1" thì hiển thị lên
+
+                        if ("book1".equals(book.getBook_id())) {
+                            d_name.setText(book.getTitle());
+                            d_price.setText(book.getPrice() + " đ");
+
+                            /*current_quantity = book.getQuantity(); // Lưu lại*/
+                            d_quantity.setText(String.valueOf(current_quantity));
+                            d_description.setText(book.getDescription());
+                            url_image = book.getImageUrl();
+
+                            Glide.with(DetailActivity.this)
+                                    .load(book.getImageUrl())
+                                    .into(detail_image);
+                        }
+                       /* myData.child("book1").setValue(book);*/
+                    }
+                }
+            }
+
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+
+            }
+        });
+        btn_plus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                current_quantity++;
+                d_quantity.setText(String.valueOf(current_quantity)); // Cập nhật hiển thị
+
+                // Cập nhật lên Firebase
+                /*FirebaseDatabase.getInstance().getReference("books")
+                        .child("book1")
+                        .child("quantity")
+                        .setValue(current_quantity);*/
+            }
+        });
+        btn_minus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(current_quantity>0)
+                {
+                    current_quantity--;
+                    d_quantity.setText(String.valueOf(current_quantity));
+                   /* FirebaseDatabase.getInstance().getReference("books")
+                            .child("book1")
+                        .child("quantity")
+                        .setValue(current_quantity);*/
+                }
+            }
+        });
+        btn_add.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(current_quantity==0)
+                {
+                    Toast.makeText(DetailActivity.this,"Thêm số lượng",Toast.LENGTH_LONG).show();
+                    return;
+                }
+                String userId = "uid123"; // Lấy từ FirebaseAuth nếu có đăng nhập thực tế
+                String bookId = "book1";  // Hoặc lấy từ intent nếu cần lấy sách theo ID cụ thể
+
+                // Lấy URL ảnh từ Firebase hoặc từ thông tin sách
+                String imageUrl = "URL của ảnh sách"; // Lấy URL từ Firebase hoặc từ đối tượng book
+
+                // Tạo đối tượng BookInCart với URL ảnh
+                Books bookInCart = new Books(
+                        bookId,
+                        d_name.getText().toString(),
+                        d_description.getText().toString(),
+                        current_quantity,
+                        Double.parseDouble(d_price.getText().toString().replace(" đ", "")),
+                        url_image
+                );
+
+                // Lấy giỏ hàng hiện tại từ Firebase (nếu có)
+                DatabaseReference cartRef = FirebaseDatabase.getInstance().getReference("carts").child(userId);
+                cartRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        HashMap<String, Books> bookList = new HashMap<>();
+
+                        if (snapshot.exists()) {
+                            Carts cart = snapshot.getValue(Carts.class);
+                            if (cart != null && cart.getBooklist() != null) {
+                                bookList = cart.getBooklist();
+                            }
+                        }
+
+                        // Nếu sách đã tồn tại thì cập nhật số lượng
+                        if (bookList.containsKey(bookId)) {
+                            Books existingBook = bookList.get(bookId);
+                            int newQuantity = existingBook.getQuantity() + current_quantity;
+                            existingBook.setQuantity(newQuantity);
+                            bookList.put(bookId, existingBook); // Cập nhật lại vào danh sách
+                        } else {
+                            // Nếu chưa có thì thêm mới
+                            bookList.put(bookId, bookInCart);
+                        }
+
+                        // Lưu lại giỏ hàng
+                        Carts updatedCart = new Carts(userId, bookList);
+                        cartRef.setValue(updatedCart);
+
+                        Toast.makeText(DetailActivity.this, "Đã thêm vào giỏ", Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(DetailActivity.this, "Lỗi khi thêm vào giỏ", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        });
+
+
+
+
 
     }
     public  void MyMap(){
         detail_image = findViewById(R.id.detail_image);
-        name = findViewById(R.id.detail_name);
-        price = findViewById(R.id.detail_price);
-        quantity = findViewById(R.id.detail_quanlity);
+        d_name = findViewById(R.id.detail_name);
+        d_price = findViewById(R.id.detail_price);
+        d_quantity = findViewById(R.id.detail_quanlity);
+        btn_add = findViewById(R.id.btnAddCart);
+        btn_order = findViewById(R.id.btnPaid);
+        btn_plus = findViewById(R.id.btn_A_quantity);
+        btn_minus = findViewById(R.id.btn_D_quantity);
+        d_description = findViewById(R.id.editDescription);
     }
 }

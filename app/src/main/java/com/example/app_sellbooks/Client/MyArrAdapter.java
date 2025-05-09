@@ -39,14 +39,14 @@ public class MyArrAdapter extends ArrayAdapter<Books> {
         Books myBook=myListBook.get(position);
         /*Lấy và hiển thị ảnh*/
         ImageView image_book = convertView.findViewById(R.id.image_book);
-        image_book.setImageResource(myBook.getBook_image());
+        image_book.setImageResource(R.drawable.book0);
         /*Lấy hiển thị các dữ liệu khác*/
         TextView txtBook_name = convertView.findViewById(R.id.txtBookName);
-        txtBook_name.setText(myBook.getBook_Name());
+        txtBook_name.setText(myBook.getTitle());
         TextView txtBook_price = convertView.findViewById(R.id.txtBook_price);
-        txtBook_price.setText(String.format("%,.0f đ", myBook.getBook_Price()));
+        txtBook_price.setText(String.format("%,.0f đ", myBook.getPrice()));
         TextView txtBook_quanlity = convertView.findViewById(R.id.detail_quanlity);
-        txtBook_quanlity.setText(String.valueOf(myBook.getBook_quantity()));
+        txtBook_quanlity.setText(String.valueOf(myBook.getQuantity()));
         return  convertView;
     }
 }
