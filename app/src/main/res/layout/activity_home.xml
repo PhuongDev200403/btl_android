@@ -27,13 +27,13 @@
         <ImageView
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:src="@drawable/orders"
+            android:src="@drawable/person"
             android:layout_marginEnd="12dp"/>
 
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/ic_chat"/>
+<!--        <ImageView-->
+<!--            android:layout_width="24dp"-->
+<!--            android:layout_height="24dp"-->
+<!--            android:src="@drawable/ic_chat"/>-->
     </LinearLayout>
 
     <!-- SEARCH BAR -->
