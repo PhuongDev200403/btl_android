@@ -2,6 +2,9 @@ package com.example.app_sellbooks;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.Patterns;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -18,10 +21,11 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
 import java.util.HashMap;
+import java.util.regex.Pattern;
 
 public class Register extends AppCompatActivity {
     EditText etEmail, etPassword, etName, etPhone, etAddress;
-    Button btnRegister;
+    Button btnRegister, btnLogin;
     FirebaseAuth mAuth;
     DatabaseReference mDatabase;
 
@@ -54,6 +58,44 @@ public class Register extends AppCompatActivity {
             String phone = etPhone.getText().toString().trim();
             String address = etAddress.getText().toString().trim();
 
+            if (TextUtils.isEmpty(email)) {
+                etEmail.setError("Email không được để trống");
+                etEmail.requestFocus();
+                return ;
+            }
+            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                etEmail.setError("Email không hợp lệ");
+                etEmail.requestFocus();
+                return ;
+            }
+
+            if (TextUtils.isEmpty(password)) {
+                etPassword.setError("Mật khẩu không được để trống");
+                etPassword.requestFocus();
+                return ;
+            }
+
+            if (TextUtils.isEmpty(name)) {
+                etName.setError("Họ tên không được để trống");
+                etName.requestFocus();
+                return ;
+            }
+
+            // Validate phone
+            if (TextUtils.isEmpty(phone)) {
+                etPhone.setError("Số điện thoại không được để trống");
+                etPhone.requestFocus();
+                return ;
+            }
+
+            // Validate address
+            if (TextUtils.isEmpty(address)) {
+                etAddress.setError("Địa chỉ không được để trống");
+                etAddress.requestFocus();
+                return ;
+            }
+
+
             mAuth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(task -> {
                 if (task.isSuccessful()) {
                     FirebaseUser currentUser = mAuth.getCurrentUser();
@@ -75,6 +117,13 @@ public class Register extends AppCompatActivity {
                     }
                 } else {
                     Toast.makeText(this, "Registration Failed", Toast.LENGTH_SHORT).show();
+                }
+            });
+
+            btnLogin.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    startActivity(new Intent(Register.this, Login.class));
                 }
             });
         });
