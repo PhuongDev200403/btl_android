@@ -17,6 +17,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.bumptech.glide.Glide;
 import com.example.app_sellbooks.R;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -34,6 +36,8 @@ public class DetailActivity extends AppCompatActivity {
     ArrayList<Books> arr_books = new ArrayList<>();
     int current_quantity = 0;
     String url_image ="";
+    String bookId="";
+    Intent intent;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +49,7 @@ public class DetailActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
         MyMap();
         DatabaseReference myData = FirebaseDatabase.getInstance().getReference("books");
 //        Đọc data từ firebase
@@ -52,13 +57,14 @@ public class DetailActivity extends AppCompatActivity {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 arr_books.clear();
+                intent = getIntent();
+                bookId = intent.getStringExtra("book_id");
                 for (DataSnapshot data : snapshot.getChildren()) {
                     Books book = data.getValue(Books.class);
                     if (book != null) {
                         arr_books.add(book);
                         // Nếu id là "book1" thì hiển thị lên
-
-                        if ("book1".equals(book.getBook_id())) {
+                        if ( book.getBook_id() != null && book.getBook_id().equals(bookId)) {
                             d_name.setText(book.getTitle());
                             d_price.setText(book.getPrice() + " đ");
 
@@ -117,8 +123,10 @@ public class DetailActivity extends AppCompatActivity {
                     Toast.makeText(DetailActivity.this,"Thêm số lượng",Toast.LENGTH_LONG).show();
                     return;
                 }
-                String userId = "uid123"; // Lấy từ FirebaseAuth nếu có đăng nhập thực tế
-                String bookId = "book1";  // Hoặc lấy từ intent nếu cần lấy sách theo ID cụ thể
+                FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+
+                String userId = user.getUid(); // Lấy từ FirebaseAuth nếu có đăng nhập thực tế
+
 
                 // Lấy URL ảnh từ Firebase hoặc từ thông tin sách
                 String imageUrl = "URL của ảnh sách"; // Lấy URL từ Firebase hoặc từ đối tượng book

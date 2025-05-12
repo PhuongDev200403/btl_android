@@ -79,7 +79,7 @@ public class MainActivity extends AppCompatActivity {
         userMap.put("avatarUrl", avatarUrl);
         userMap.put("role", role);
 
-        // Ghi vào Firebase
+        // Ghi vào FirebaseYour local changes will be overwritten by merge. Commit, stash, or revert them to proceed.
         DatabaseReference ref = FirebaseDatabase.getInstance().getReference("users");
         ref.child(uid).setValue(userMap)
                 .addOnSuccessListener(aVoid -> Toast.makeText(this, "Tạo tài khoản thành công!", Toast.LENGTH_SHORT).show())
