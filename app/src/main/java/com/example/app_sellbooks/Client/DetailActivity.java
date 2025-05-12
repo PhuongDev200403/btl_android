@@ -16,9 +16,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.bumptech.glide.Glide;
-import com.example.app_sellbooks.Login;
 import com.example.app_sellbooks.R;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -35,9 +33,8 @@ public class DetailActivity extends AppCompatActivity {
     ImageView detail_image;
     TextView d_name,d_price,d_quantity,d_description;
     Button btn_add,btn_order,btn_plus,btn_minus;
-    BottomNavigationView bottomNav;
     ArrayList<Books> arr_books = new ArrayList<>();
-    int current_quantity = 1;
+    int current_quantity = 0;
     String url_image ="";
     String bookId="";
     Intent intent;
@@ -107,7 +104,7 @@ public class DetailActivity extends AppCompatActivity {
         btn_minus.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(current_quantity>1)
+                if(current_quantity>0)
                 {
                     current_quantity--;
                     d_quantity.setText(String.valueOf(current_quantity));
@@ -183,37 +180,6 @@ public class DetailActivity extends AppCompatActivity {
                 });
             }
         });
-        bottomNav.setOnItemSelectedListener(item -> {
-            int id = item.getItemId();
-
-            if (id == R.id.nav_home) {
-                // xử lý Home
-                intent = new Intent(DetailActivity.this, HomeActivity.class);
-                startActivity(intent);
-                Toast.makeText(this,"Cart",Toast.LENGTH_LONG).show();
-                return true;
-
-            } else if (id == R.id.nav_cart) {
-                // xử lý Cart
-                intent = new Intent(DetailActivity.this,CartsActivity.class);
-                startActivity(intent);
-                Toast.makeText(this,"Cart",Toast.LENGTH_LONG).show();
-                return true;
-            } else if (id == R.id.nav_profile) {
-
-                FirebaseAuth.getInstance().signOut();
-                Intent intent = new Intent(DetailActivity.this, Login.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK); // Xóa backstack
-                startActivity(intent);
-                finish(); // Kết thúc Activity hiện tại
-
-
-                return true;
-            }
-
-
-            return false;
-        });
 
 
 
@@ -224,12 +190,11 @@ public class DetailActivity extends AppCompatActivity {
         detail_image = findViewById(R.id.detail_image);
         d_name = findViewById(R.id.detail_name);
         d_price = findViewById(R.id.detail_price);
-        d_quantity = findViewById(R.id.detail_quantity);
+        d_quantity = findViewById(R.id.detail_quanlity);
         btn_add = findViewById(R.id.btnAddCart);
         btn_order = findViewById(R.id.btnPaid);
         btn_plus = findViewById(R.id.btn_A_quantity);
         btn_minus = findViewById(R.id.btn_D_quantity);
         d_description = findViewById(R.id.editDescription);
-        bottomNav =findViewById(R.id.bottomNav);
     }
 }
