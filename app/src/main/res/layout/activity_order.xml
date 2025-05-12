@@ -1,33 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:padding="10dp">
 
     <TextView
-        android:id="@+id/tvEmpty"
+        android:id="@+id/txt_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Không có đơn hàng đang xử lý"
-        android:gravity="center"
-        android:visibility="gone"
-        android:textSize="16sp"
-        android:padding="16dp"
-        android:textColor="@android:color/darker_gray"
-        android:layout_alignParentTop="true"/>
+        android:text="Đơn hàng của bạn"
+        android:textSize="20sp"
+        android:textStyle="bold" />
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvOrders"
+        android:id="@+id/recycler_orders"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_below="@id/tvEmpty"
-        android:layout_above="@id/bottomNav" />
+        android:layout_height="0dp"
+        android:layout_below="@id/txt_title"
+        android:layout_above="@id/bottomNav"
+        android:layout_marginTop="10dp" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:background="@android:color/white"
+        android:background="@color/white"
         app:menu="@menu/bottom_menu" />
 </RelativeLayout>
