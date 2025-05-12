@@ -47,9 +47,17 @@ public class Register extends AppCompatActivity {
         etPhone = findViewById(R.id.etPhone);
         etAddress = findViewById(R.id.etAddress);
         btnRegister = findViewById(R.id.btnRegister);
+        btnLogin = findViewById(R.id.btnLogin);
 
         mAuth = FirebaseAuth.getInstance();
         mDatabase = FirebaseDatabase.getInstance().getReference("users");
+
+        btnLogin.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(Register.this, Login.class));
+            }
+        });
 
         btnRegister.setOnClickListener(v -> {
             String email = etEmail.getText().toString().trim();
@@ -68,7 +76,6 @@ public class Register extends AppCompatActivity {
                 etEmail.requestFocus();
                 return ;
             }
-
             if (TextUtils.isEmpty(password)) {
                 etPassword.setError("Mật khẩu không được để trống");
                 etPassword.requestFocus();
@@ -120,12 +127,6 @@ public class Register extends AppCompatActivity {
                 }
             });
 
-            btnLogin.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    startActivity(new Intent(Register.this, Login.class));
-                }
-            });
         });
     }
 }

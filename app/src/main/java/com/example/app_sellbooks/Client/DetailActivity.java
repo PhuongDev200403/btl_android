@@ -112,10 +112,6 @@ public class DetailActivity extends AppCompatActivity {
                 {
                     current_quantity--;
                     d_quantity.setText(String.valueOf(current_quantity));
-                   /* FirebaseDatabase.getInstance().getReference("books")
-                            .child("book1")
-                        .child("quantity")
-                        .setValue(current_quantity);*/
                 }
             }
         });
@@ -188,25 +184,27 @@ public class DetailActivity extends AppCompatActivity {
             int id = item.getItemId();
 
             if (id == R.id.nav_home) {
-                // xử lý Home
                 intent = new Intent(DetailActivity.this, HomeActivity.class);
                 startActivity(intent);
-                Toast.makeText(this,"Cart",Toast.LENGTH_LONG).show();
                 return true;
 
             } else if (id == R.id.nav_cart) {
                 // xử lý Cart
                 intent = new Intent(DetailActivity.this,CartsActivity.class);
                 startActivity(intent);
-                Toast.makeText(this,"Cart",Toast.LENGTH_LONG).show();
                 return true;
+            } else if (id == R.id.nav_order) {
+                intent = new Intent(DetailActivity.this,OrderActivity.class);
+                startActivity(intent);
+                return true;
+
             } else if (id == R.id.nav_profile) {
 
                 FirebaseAuth.getInstance().signOut();
                 Intent intent = new Intent(DetailActivity.this, Login.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK); // Xóa backstack
                 startActivity(intent);
-                finish(); // Kết thúc Activity hiện tại
+                finish();
 
 
                 return true;
@@ -215,9 +213,27 @@ public class DetailActivity extends AppCompatActivity {
 
             return false;
         });
+        btn_order.setOnClickListener(v -> {
+            // Lấy thông tin người dùng
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            Books bookToOrder = new Books(
+                    bookId,
+                    d_name.getText().toString(),
+                    d_description.getText().toString(),
+                    current_quantity,
+                    Double.parseDouble(d_price.getText().toString().replace(" đ", "")),
+                    url_image
+            );
 
+            ArrayList<Books> bookList = new ArrayList<>();
+            bookList.add(bookToOrder);
 
-
+            // Tạo Intent và truyền danh sách sách, userId vào PaymentActivity
+            Intent paymentIntent = new Intent(DetailActivity.this, PaymentActivity.class);
+            paymentIntent.putParcelableArrayListExtra("bookList", bookList);
+            paymentIntent.putExtra("user_id", user.getUid());
+            startActivity(paymentIntent);
+        });
 
 
     }

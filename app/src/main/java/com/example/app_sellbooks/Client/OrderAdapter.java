@@ -1,53 +1,70 @@
 package com.example.app_sellbooks.Client;
 
+import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-
+import com.bumptech.glide.Glide;
 import com.example.app_sellbooks.R;
-
 import java.util.List;
 
-public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHolder> {
+public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> {
+    private List<Order> orderList;
+    private Context context;
 
-    List<Order> orders;
-
-    public OrderAdapter(List<Order> orders) {
-        this.orders = orders;
+    public OrderAdapter(List<Order> orderList, Context context) {
+        this.orderList = orderList;
+        this.context = context;
     }
 
     @NonNull
     @Override
-    public OrderViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new OrderViewHolder(LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_order, parent, false));
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(context).inflate(R.layout.item_order, parent, false);
+        return new ViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull OrderViewHolder holder, int position) {
-        Order o = orders.get(position);
-        holder.tvStatus.setText("Trạng thái: " + o.status);
-        holder.tvTotal.setText("Tổng tiền: " + o.totalAmount + "đ");
-        holder.tvDate.setText("Ngày đặt: " + o.dateOrder);
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        Order order = orderList.get(position);
+
+        holder.txtDate.setText("Đặt: " + order.getDateOrder() + " | Nhận: " + order.getDateReceive());
+        holder.txtStatus.setText(order.getStatus());
+        holder.txtTotal.setText("Tổng: " + order.getTotalAmount() + "đ");
+
+        if (!order.getBooklist().isEmpty()) {
+            Glide.with(context)
+                    .load(order.getBooklist().get(0).getImageUrl())
+                    .into(holder.image);
+        }
+
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(context, OrderDetailActivity.class);
+            intent.putExtra("order", order);  // Không dùng Gson nữa
+            context.startActivity(intent);
+        });
     }
 
     @Override
     public int getItemCount() {
-        return orders.size();
+        return orderList.size();
     }
 
-    static class OrderViewHolder extends RecyclerView.ViewHolder {
-        TextView tvStatus, tvTotal, tvDate;
+    public static class ViewHolder extends RecyclerView.ViewHolder {
+        ImageView image;
+        TextView txtDate, txtStatus, txtTotal;
 
-        public OrderViewHolder(@NonNull View itemView) {
+        public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            tvStatus = itemView.findViewById(R.id.tvStatus);
-            tvTotal = itemView.findViewById(R.id.tvTotal);
-            tvDate = itemView.findViewById(R.id.tvDate);
+            image = itemView.findViewById(R.id.imgBook);
+            txtDate = itemView.findViewById(R.id.txtDate);
+            txtStatus = itemView.findViewById(R.id.txtStatus);
+            txtTotal = itemView.findViewById(R.id.txtTotal);
         }
     }
 }

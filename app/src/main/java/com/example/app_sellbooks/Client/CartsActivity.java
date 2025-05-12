@@ -26,7 +26,7 @@ import com.google.firebase.database.FirebaseDatabase;
 
 import java.util.ArrayList;
 
-public class CartsActivity extends AppCompatActivity {
+public class CartsActivity extends BaseActivity {
 
     ArrayList<Books> ListBook = new ArrayList<>();
     MyArrAdapter myArrAdapter;
@@ -35,6 +35,10 @@ public class CartsActivity extends AppCompatActivity {
     TextView txtTotal;
     Intent intent;
     BottomNavigationView bottomNav;
+    @Override
+    protected int getBottomNavItemId() {
+        return R.id.nav_cart;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,6 +50,7 @@ public class CartsActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        setupBottomNavigation();
         MyMapping();
         // 1. Khởi tạo ListView
         lv = findViewById(R.id.listview); // Đảm bảo bạn có ListView với id này trong layout activity_carts.xml
@@ -96,45 +101,20 @@ public class CartsActivity extends AppCompatActivity {
         btnOrder.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-/**//*
-            Mở thanh toán
+                ArrayList<Books> selectedBooks = new ArrayList<>();
 
-*/
-                Toast.makeText(CartsActivity.this, "Thanh toán", Toast.LENGTH_SHORT).show();
+                for (Books book : ListBook) {
+                    if (book.isCheck()) {
+                        selectedBooks.add(book);
+                    }
+                }
+
+                Intent paymentIntent = new Intent(CartsActivity.this, PaymentActivity.class);
+                paymentIntent.putParcelableArrayListExtra("bookList", selectedBooks);  // Truyền danh sách sách đã chọn
+                paymentIntent.putExtra("user_id", FirebaseAuth.getInstance().getCurrentUser().getUid());
+                startActivity(paymentIntent);
             }
         });
-        bottomNav.setOnItemSelectedListener(item -> {
-            int id = item.getItemId();
-
-            if (id == R.id.nav_home) {
-                // xử lý Home
-                intent = new Intent(CartsActivity.this, HomeActivity.class);
-                startActivity(intent);
-                Toast.makeText(this,"Cart",Toast.LENGTH_LONG).show();
-                return true;
-
-            } else if (id == R.id.nav_cart) {
-                // xử lý Cart
-                intent = new Intent(CartsActivity.this,CartsActivity.class);
-                startActivity(intent);
-                Toast.makeText(this,"Cart",Toast.LENGTH_LONG).show();
-                return true;
-            } else if (id == R.id.nav_profile) {
-
-                FirebaseAuth.getInstance().signOut();
-                Intent intent = new Intent(CartsActivity.this, Login.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK); // Xóa backstack
-                startActivity(intent);
-                finish(); // Kết thúc Activity hiện tại
-
-
-                return true;
-            }
-
-
-            return false;
-        });
-
 
     }
     public void MyMapping(){
@@ -146,7 +126,7 @@ public class CartsActivity extends AppCompatActivity {
     public void updateTotal() {
         int total = 0;
         for (Books book : ListBook) {
-            if (book.isCheck()) { // Nếu chỉ tính những sách được chọn
+            if (book.isCheck()) {
                 total += (book.getPrice()*book.getQuantity()); // Giá sách, bạn có thể nhân với số lượng nếu cần
             }
         }
