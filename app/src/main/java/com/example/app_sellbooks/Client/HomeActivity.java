@@ -6,13 +6,16 @@ import android.text.TextUtils;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.app_sellbooks.Login;
 import com.example.app_sellbooks.R;
+import com.google.android.material.bottomnavigation.BottomNavigationItemView;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -30,8 +33,9 @@ public class HomeActivity extends AppCompatActivity {
     ImageView btnSearch;
     RecyclerView rvProducts;
     ProductAdapter adapter;
-    Intent intent;
+    BottomNavigationView bottomNav;
     List<Product> productList = new ArrayList<>();
+    Intent intent;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +47,7 @@ public class HomeActivity extends AppCompatActivity {
         etSearch = findViewById(R.id.etSearch);
         btnSearch = findViewById(R.id.btnSearch);
         rvProducts = findViewById(R.id.rvProducts);
+        bottomNav = findViewById(R.id.bottomNav);
 
         rvProducts.setLayoutManager(new GridLayoutManager(this, 2));
         adapter = new ProductAdapter(productList, this);
@@ -50,11 +55,38 @@ public class HomeActivity extends AppCompatActivity {
         getSupportActionBar().hide();
 
         btnSearch.setOnClickListener(v -> searchProducts());
+        bottomNav.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+
+            if (id == R.id.nav_home) {
+                // xử lý Home
+
+                return true;
+            } else if (id == R.id.nav_cart) {
+                // xử lý Cart
+                intent = new Intent(HomeActivity.this,CartsActivity.class);
+                startActivity(intent);
+                Toast.makeText(this,"Cart",Toast.LENGTH_LONG).show();
+                return true;
+            } else if (id == R.id.nav_profile) {
+
+                FirebaseAuth.getInstance().signOut();
+                Intent intent = new Intent(HomeActivity.this, Login.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK); // Xóa backstack
+                startActivity(intent);
+                finish(); // Kết thúc Activity hiện tại
+
+
+                return true;
+            }
+
+
+            return false;
+        });
+
 
         loadUserInfo();
         loadProducts();
-        setupBottomNav();
-
 
     }
 
@@ -99,28 +131,5 @@ public class HomeActivity extends AppCompatActivity {
         }
         adapter.updateList(filteredList);
     }
-    private void setupBottomNav() {
-        BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
-        bottomNav.setSelectedItemId(R.id.nav_home);
-
-        bottomNav.setOnItemSelectedListener(item -> {
-            int id = item.getItemId();
-            if (id == R.id.nav_home) {
-                return true;
-            } else if (id == R.id.nav_cart) {
-                startActivity(new Intent(this, CartsActivity.class));
-            } else if (id == R.id.nav_order) {
-                startActivity(new Intent(this, OrderActivity.class)); // Đảm bảo có OrdersActivity
-            } else if (id == R.id.nav_profile) {
-                startActivity(new Intent(this, AccountActivity.class));
-            } else {
-                return false;
-            }
-            overridePendingTransition(android.R.anim.slide_in_left, android.R.anim.slide_out_right);
-            finish();
-            return true;
-        });
-    }
-
 
 }

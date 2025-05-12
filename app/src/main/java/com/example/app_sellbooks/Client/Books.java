@@ -7,6 +7,15 @@ public class Books {
     private int quantity;
     private Double price;
     private  String imageUrl;
+    private boolean check;
+
+    public boolean isCheck() {
+        return check;
+    }
+
+    public void setCheck(boolean check) {
+        this.check = check;
+    }
 
     public Books(String book_id, String title, String description, int quantity, Double price, String imageUrl) {
         Book_id = book_id;
@@ -67,4 +76,5 @@ public class Books {
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
     }
+
 }
