@@ -27,8 +27,8 @@
         <activity android:name=".Admin.HomeAdmin" android:exported="false" />
         <activity android:name=".Client.HomeActivity" android:exported="false" />
         <activity android:name=".Client.CartsActivity" android:exported="false" />
-        <activity android:name=".Client.Order_History" android:exported="false" />
-        <activity android:name=".Client.Account" android:exported="false" />
+
+
         <activity android:name=".Client.DetailActivity" android:exported="false" />
     </application>
 

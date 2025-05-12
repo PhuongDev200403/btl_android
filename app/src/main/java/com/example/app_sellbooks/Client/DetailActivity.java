@@ -52,7 +52,7 @@ public class DetailActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        getSupportActionBar().hide();
+//        getSupportActionBar().hide();
 
         MyMap();
         DatabaseReference myData = FirebaseDatabase.getInstance().getReference("books");

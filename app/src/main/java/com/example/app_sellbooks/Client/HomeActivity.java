@@ -52,7 +52,7 @@ public class HomeActivity extends AppCompatActivity {
         rvProducts.setLayoutManager(new GridLayoutManager(this, 2));
         adapter = new ProductAdapter(productList, this);
         rvProducts.setAdapter(adapter);
-        getSupportActionBar().hide();
+//        getSupportActionBar().hide();
 
         btnSearch.setOnClickListener(v -> searchProducts());
         bottomNav.setOnItemSelectedListener(item -> {
