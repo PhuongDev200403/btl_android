@@ -115,7 +115,7 @@ public class MyArrAdapter extends ArrayAdapter<Books> {
 
         holder.ck_box.setOnCheckedChangeListener((buttonView, isChecked) -> {
             myBook.setCheck(isChecked);
-            ((CartsActivity) context).updateTotal(); // Gọi từ adapter về activity
+            ((CartsActivity) context).updateTotal();
         });
 
 

@@ -26,7 +26,7 @@ import com.google.firebase.database.FirebaseDatabase;
 import java.util.ArrayList;
 import java.util.List;
 
-public class HomeActivity extends AppCompatActivity {
+public class HomeActivity extends BaseActivity {
 
     TextView tvWelcome;
     EditText etSearch;
@@ -36,6 +36,11 @@ public class HomeActivity extends AppCompatActivity {
     BottomNavigationView bottomNav;
     List<Product> productList = new ArrayList<>();
     Intent intent;
+    @Override
+    protected int getBottomNavItemId() {
+        return R.id.nav_home;
+    }
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,39 +57,9 @@ public class HomeActivity extends AppCompatActivity {
         rvProducts.setLayoutManager(new GridLayoutManager(this, 2));
         adapter = new ProductAdapter(productList, this);
         rvProducts.setAdapter(adapter);
-//        getSupportActionBar().hide();
+        setupBottomNavigation();
 
         btnSearch.setOnClickListener(v -> searchProducts());
-        bottomNav.setOnItemSelectedListener(item -> {
-            int id = item.getItemId();
-
-            if (id == R.id.nav_home) {
-                // xử lý Home
-
-                return true;
-            } else if (id == R.id.nav_cart) {
-                // xử lý Cart
-                intent = new Intent(HomeActivity.this,CartsActivity.class);
-                startActivity(intent);
-                Toast.makeText(this,"Cart",Toast.LENGTH_LONG).show();
-                return true;
-            } else if (id == R.id.nav_profile) {
-
-                FirebaseAuth.getInstance().signOut();
-                Intent intent = new Intent(HomeActivity.this, Login.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK); // Xóa backstack
-                startActivity(intent);
-                finish(); // Kết thúc Activity hiện tại
-
-
-                return true;
-            }
-
-
-            return false;
-        });
-
-
         loadUserInfo();
         loadProducts();
 
