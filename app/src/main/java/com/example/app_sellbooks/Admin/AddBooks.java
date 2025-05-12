@@ -1,49 +1,154 @@
 package com.example.app_sellbooks.Admin;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
+import com.example.app_sellbooks.Client.Books;
 import com.example.app_sellbooks.R;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.function.Consumer;
+
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.FormBody;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 
 public class AddBooks extends AppCompatActivity {
-    private EditText edtName, edtPrice, edtQuantity;
+
+    private EditText edtName, edtPrice, edtQuantity, edtDescription;
     private Button btnSave, btnUpload;
+    private ImageView imagePreview;
+    private Uri imageUri;
+    private String uploadedImageUrl = "default_image_url"; // giá trị mặc định
+    private DatabaseReference databaseRef;
+
+    private final ActivityResultLauncher<Intent> imagePickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    imageUri = result.getData().getData();
+                    imagePreview.setImageURI(imageUri);
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_add_books);
-
 
         edtName = findViewById(R.id.tvNameBook);
         edtPrice = findViewById(R.id.tvPrice);
         edtQuantity = findViewById(R.id.tvQuality);
+        edtDescription = findViewById(R.id.tvDescription);
         btnSave = findViewById(R.id.btnAdd);
         btnUpload = findViewById(R.id.btnUpload);
+        imagePreview = findViewById(R.id.imvBookEdt); // thêm ImageView trong XML
 
+        databaseRef = FirebaseDatabase.getInstance().getReference("books");
+
+        imagePreview.setOnClickListener(v -> {
+            Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+            imagePickerLauncher.launch(intent);
+        });
+
+        btnUpload.setOnClickListener(v -> {
+            if (imageUri != null) {
+                uploadToImgur(imageUri, link -> {
+                    uploadedImageUrl = link;
+                    Toast.makeText(this, "Tải ảnh thành công!", Toast.LENGTH_SHORT).show();
+                });
+            } else {
+                Toast.makeText(this, "Chưa chọn ảnh", Toast.LENGTH_SHORT).show();
+            }
+        });
 
         btnSave.setOnClickListener(v -> {
             String name = edtName.getText().toString();
+            String description = edtDescription.getText().toString();
             double price = Double.parseDouble(edtPrice.getText().toString());
             int quantity = Integer.parseInt(edtQuantity.getText().toString());
 
-            Intent resultIntent = new Intent();
-            resultIntent.putExtra("bookName", name);
-            resultIntent.putExtra("bookPrice", price);
-            resultIntent.putExtra("bookQuantity", quantity);
-            resultIntent.putExtra("bookImage", R.drawable.book3);
+            Books newBook = new Books();
+            newBook.setTitle(name);
+            newBook.setDescription(description);
+            newBook.setPrice(price);
+            newBook.setQuantity(quantity);
+            newBook.setImageUrl(uploadedImageUrl);
 
-            setResult(RESULT_OK, resultIntent);
-            finish();
+            String bookId = databaseRef.push().getKey();
+            if (bookId != null) {
+                newBook.setBook_id(bookId);
+                databaseRef.child(bookId).setValue(newBook)
+                        .addOnSuccessListener(aVoid -> {
+                            Toast.makeText(this, "Đã thêm sách!", Toast.LENGTH_SHORT).show();
+                            setResult(RESULT_OK);
+                            finish();
+                        })
+                        .addOnFailureListener(e ->
+                                Toast.makeText(this, "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                        );
+            }
         });
+    }
+
+    private void uploadToImgur(Uri uri, Consumer<String> onUrlReceived) {
+        try {
+            InputStream inputStream = getContentResolver().openInputStream(uri);
+            byte[] imageBytes = new byte[inputStream.available()];
+            inputStream.read(imageBytes);
+            String base64Image = Base64.encodeToString(imageBytes, Base64.DEFAULT);
+
+            OkHttpClient client = new OkHttpClient();
+            RequestBody requestBody = new FormBody.Builder()
+                    .add("image", base64Image)
+                    .build();
+
+            Request request = new Request.Builder()
+                    .url("https://api.imgur.com/3/image")
+                    .addHeader("Authorization", "Client-ID 4524fd8a59cd863")
+                    .post(requestBody)
+                    .build();
+
+            client.newCall(request).enqueue(new Callback() {
+                @Override
+                public void onFailure(Call call, IOException e) {
+                    runOnUiThread(() -> Toast.makeText(AddBooks.this, "Lỗi tải ảnh", Toast.LENGTH_SHORT).show());
+                }
+
+                @Override
+                public void onResponse(Call call, Response response) throws IOException {
+                    try {
+                        JSONObject json = new JSONObject(response.body().string());
+                        String link = json.getJSONObject("data").getString("link");
+                        runOnUiThread(() -> onUrlReceived.accept(link));
+                    } catch (JSONException e) {
+                        e.printStackTrace();
+                    }
+                }
+            });
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }

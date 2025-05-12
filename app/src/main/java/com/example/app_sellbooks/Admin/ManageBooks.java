@@ -1,63 +1,77 @@
 package com.example.app_sellbooks.Admin;
+
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.app_sellbooks.Client.Books;
 import com.example.app_sellbooks.R;
-
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.firebase.database.*;
 
 import java.util.ArrayList;
-import java.util.List;
+
 public class ManageBooks extends AppCompatActivity {
 
-    private List<Book> books;
+    private RecyclerView recyclerView;
     private BooksAdapter booksAdapter;
-    private ActivityResultLauncher<Intent> addBookLauncher;
+    private ArrayList<Books> booksList;
+    private DatabaseReference databaseRef;
+    private FloatingActionButton fab;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_manage_books);
 
-        RecyclerView recyclerView = findViewById(R.id.rcvListBooks);
+        recyclerView = findViewById(R.id.rcvListBooks);
+        fab = findViewById(R.id.fab);
+
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        FloatingActionButton fab = findViewById(R.id.fab);
-
-        books = new ArrayList<>();
-        books.add(new Book(R.drawable.book0, "Sách tiếng Anh", 150000.0, 10));
-        books.add(new Book(R.drawable.book2, "Sách tiếng Hàn", 200000.0, 20));
-        books.add(new Book(R.drawable.book3, "Sách tiếng Hàn", 200000.0, 20));
-
-        booksAdapter = new BooksAdapter(books);
+        booksList = new ArrayList<>();
+        booksAdapter = new BooksAdapter(booksList); // Cập nhật adapter với list sách
         recyclerView.setAdapter(booksAdapter);
 
-        // Đăng ký launcher để nhận kết quả từ AddBookActivity
-        addBookLauncher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(),
-                result -> {
-                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                        String name = result.getData().getStringExtra("bookName");
-                        double price = result.getData().getDoubleExtra("bookPrice", 0);
-                        int quantity = result.getData().getIntExtra("bookQuantity", 0);
-                        int imageRes = result.getData().getIntExtra("bookImage", R.drawable.book0);
+        databaseRef = FirebaseDatabase.getInstance().getReference("books"); // Đảm bảo sử dụng đúng "Books" path trong Firebase
 
-                        Book newBook = new Book(imageRes, name, price, quantity);
-                        books.add(newBook);
-                        booksAdapter.notifyItemInserted(books.size() - 1);
-                    }
-                }
-        );
+        // Tải sách từ Firebase
+        loadBooksFromFirebase();
 
+        // Mở màn hình thêm sách
         fab.setOnClickListener(v -> {
             Intent intent = new Intent(ManageBooks.this, AddBooks.class);
-            addBookLauncher.launch(intent);
+            startActivity(intent);
+        });
+    }
+
+    private void loadBooksFromFirebase() {
+        databaseRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                booksList.clear(); // Xoá danh sách cũ trước khi thêm dữ liệu mới
+
+                for (DataSnapshot data : snapshot.getChildren()) {
+                    // Dữ liệu từ Firebase được chuyển thành đối tượng Books
+                    Books book = data.getValue(Books.class);
+                    if (book != null) {
+                        book.setBook_id(data.getKey()); // Lưu lại ID duy nhất từ Firebase
+                        booksList.add(book); // Thêm sách vào danh sách
+                    }
+                }
+                // Cập nhật adapter để hiển thị dữ liệu mới
+                booksAdapter.notifyDataSetChanged();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Toast.makeText(ManageBooks.this, "Lỗi tải sách: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+            }
         });
     }
 }
