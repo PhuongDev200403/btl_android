@@ -2,6 +2,8 @@ package com.example.app_sellbooks;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -48,8 +50,21 @@ public class Login extends AppCompatActivity {
             String email = etEmail.getText().toString().trim();
             String password = etPassword.getText().toString().trim();
 
-            if (email.isEmpty() || password.isEmpty()) {
-                Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+            if (TextUtils.isEmpty(email)) {
+                etEmail.setError("Email không được để trống");
+                etEmail.requestFocus();
+                return;
+            }
+
+            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                etEmail.setError("Vui lòng nhập email hợp lệ");
+                etEmail.requestFocus();
+                return;
+            }
+
+            if (TextUtils.isEmpty(password)) {
+                etPassword.setError("Mật khẩu không được để trống");
+                etPassword.requestFocus();
                 return;
             }
 

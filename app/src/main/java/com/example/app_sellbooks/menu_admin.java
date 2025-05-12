@@ -1,5 +1,9 @@
 package com.example.app_sellbooks;
 
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
@@ -51,6 +55,7 @@ public class menu_admin extends AppCompatActivity {
                 if(itemId==R.id.naviListBooks){
 
                     Toast.makeText(menu_admin.this, "List Books Clicked", Toast.LENGTH_LONG).show();
+
                 }
 
                 if(itemId==R.id.naviProductManagement){
@@ -65,6 +70,40 @@ public class menu_admin extends AppCompatActivity {
                 }
                 if(itemId==R.id.naviStatistics){
                     Toast.makeText(menu_admin.this, "Statistics Clicked", Toast.LENGTH_LONG).show();
+                }
+
+                if(itemId==R.id.log_out){
+                    new AlertDialog.Builder(menu_admin.this)
+                            .setTitle("Xác nhận đăng xuất")
+                            .setMessage("Bạn có chắc chắn muốn đăng xuất?")
+                            .setPositiveButton("Đồng ý", new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface dialog, int which) {
+                                    // Xử lý đăng xuất
+                                    Toast.makeText(menu_admin.this, "Đang đăng xuất...", Toast.LENGTH_SHORT).show();
+
+                                    // Xóa thông tin đăng nhập (nếu có)
+                                    SharedPreferences preferences = getSharedPreferences("login_prefs", MODE_PRIVATE);
+                                    SharedPreferences.Editor editor = preferences.edit();
+                                    editor.clear();
+                                    editor.apply();
+
+                                    // Chuyển về màn hình đăng nhập
+                                    Intent intent = new Intent(menu_admin.this, Login.class);
+                                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                                    startActivity(intent);
+                                    finish();
+                                }
+                            })
+                            .setNegativeButton("Hủy bỏ", new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface dialog, int which) {
+                                    // Không làm gì cả, đóng hộp thoại
+                                    dialog.dismiss();
+                                }
+                            })
+                            .setIcon(android.R.drawable.ic_dialog_alert)
+                            .show();
                 }
 
                 drawerLayout.close();
