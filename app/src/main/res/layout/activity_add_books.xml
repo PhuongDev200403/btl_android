@@ -19,15 +19,6 @@
             android:layout_marginBottom="12dp"
             android:layout_gravity="center"/>
 
-        <com.google.android.material.button.MaterialButton
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:id="@+id/btnUpload"
-            android:text="Upload ảnh"
-            android:layout_gravity="center"
-            app:icon="@drawable/upload"
-            android:layout_marginBottom="30dp"/>
-
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content">

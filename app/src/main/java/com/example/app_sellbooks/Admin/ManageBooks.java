@@ -1,9 +1,14 @@
 package com.example.app_sellbooks.Admin;
 
+import android.app.Activity;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -23,6 +28,7 @@ public class ManageBooks extends AppCompatActivity {
     private ArrayList<Books> booksList;
     private DatabaseReference databaseRef;
     private FloatingActionButton fab;
+    private ActivityResultLauncher<Intent> imagePicker;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,9 +39,21 @@ public class ManageBooks extends AppCompatActivity {
         fab = findViewById(R.id.fab);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
+//        Truyền ảnh
+        imagePicker = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                        Uri selectedImageUri = result.getData().getData();
+                        booksAdapter.setSelectedImageUri(selectedImageUri);
+                    }
+                }
+        );
+
 
         booksList = new ArrayList<>();
-        booksAdapter = new BooksAdapter(booksList); // Cập nhật adapter với list sách
+        booksAdapter = new BooksAdapter(this, booksList, imagePicker);
+        // Cập nhật adapter với list sách
         recyclerView.setAdapter(booksAdapter);
 
         databaseRef = FirebaseDatabase.getInstance().getReference("books"); // Đảm bảo sử dụng đúng "Books" path trong Firebase
