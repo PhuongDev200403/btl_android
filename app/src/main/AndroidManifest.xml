@@ -48,6 +48,10 @@
         <activity
             android:name=".Client.DetailActivity"
             android:exported="false" />
+        <activity
+            android:name=".Admin.StatisticsActivity"
+            android:exported="false"/>
+
     </application>
 
 </manifest>
