@@ -28,8 +28,8 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.ViewHold
         public ViewHolder(View itemView) {
             super(itemView);
             img = itemView.findViewById(R.id.item_image);
-            name = itemView.findViewById(R.id.item_name);
-            quantity = itemView.findViewById(R.id.item_quantity);
+            name = itemView.findViewById(R.id.item_orderId);
+            quantity = itemView.findViewById(R.id.txt_name);
             price = itemView.findViewById(R.id.item_price);
         }
     }

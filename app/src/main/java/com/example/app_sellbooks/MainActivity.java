@@ -48,7 +48,7 @@ public class MainActivity extends AppCompatActivity {
                                 if (snapshot.exists()) {
                                     String role = snapshot.child("role").getValue(String.class);
                                     if ("admin".equals(role)) {
-                                        startActivity(new Intent(this, com.example.app_sellbooks.menu_admin.class));
+                                        startActivity(new Intent(this, com.example.app_sellbooks.Admin.HomeAdmin.class));
                                     } else {
                                         startActivity(new Intent(this, com.example.app_sellbooks.Client.HomeActivity.class));
                                     }

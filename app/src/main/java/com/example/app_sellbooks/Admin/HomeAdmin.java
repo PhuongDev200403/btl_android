@@ -129,10 +129,12 @@ public class HomeAdmin extends AppCompatActivity implements NavigationView.OnNav
                 }
 
                 if(itemId==R.id.naviProductManagement){
+
                     Toast.makeText(HomeAdmin.this, "Product Management Clicked", Toast.LENGTH_LONG).show();
                 }
 
                 if(itemId==R.id.naviOrderManagement){
+
                     Toast.makeText(HomeAdmin.this, "Order Management Clicked", Toast.LENGTH_LONG).show();
                 }
                 if(itemId==R.id.naviUserManagement){

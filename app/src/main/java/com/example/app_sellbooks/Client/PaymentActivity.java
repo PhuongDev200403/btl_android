@@ -112,6 +112,7 @@ public class PaymentActivity extends AppCompatActivity {
             bookData.put("imageUrl", book.getImageUrl());
             bookData.put("price", book.getPrice());
             bookData.put("quantity", book.getQuantity());
+            bookData.put("book_id", book.getBook_id());
             booklist.put(book.getBook_id(), bookData);
         }
 
