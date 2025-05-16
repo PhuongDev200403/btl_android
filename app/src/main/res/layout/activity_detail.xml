@@ -163,7 +163,7 @@
                 android:focusable="false"
                 android:gravity="start|top"
                 android:inputType="none"
-                android:lines="5"
+                android:lines="10"
                 android:longClickable="false" />
 
         </LinearLayout>

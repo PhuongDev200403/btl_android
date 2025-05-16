@@ -4,24 +4,30 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.widget.ImageButton;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.app_sellbooks.Client.Books;
 import com.example.app_sellbooks.R;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.navigation.NavigationView;
 import com.google.firebase.database.*;
 
 import java.util.ArrayList;
 
 public class ManageBooks extends AppCompatActivity {
+    private DrawerLayout drawerLayout;
+    private ImageButton btn_menu;
+    private NavigationView navigationView;
+    private NavigationHandler navigationHandler;
 
     private RecyclerView recyclerView;
     private BooksAdapter booksAdapter;
@@ -35,8 +41,25 @@ public class ManageBooks extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_manage_books);
 
+
         recyclerView = findViewById(R.id.rcvListBooks);
         fab = findViewById(R.id.fab);
+        // Ánh xạ view
+        drawerLayout = findViewById(R.id.main);
+        btn_menu = findViewById(R.id.btn_menu);
+        navigationView = findViewById(R.id.nv_admin);
+
+        // Mở menu khi click nút
+        btn_menu.setOnClickListener(v -> drawerLayout.open());
+
+        // Khởi tạo NavigationHandler
+        navigationHandler = new NavigationHandler(this);
+        navigationView.setNavigationItemSelectedListener(item -> {
+            boolean handled = navigationHandler.onNavigationItemSelected(item);
+            drawerLayout.close();
+            return handled;
+        });
+
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 //        Truyền ảnh
@@ -66,6 +89,7 @@ public class ManageBooks extends AppCompatActivity {
             Intent intent = new Intent(ManageBooks.this, AddBooks.class);
             startActivity(intent);
         });
+
     }
 
     private void loadBooksFromFirebase() {

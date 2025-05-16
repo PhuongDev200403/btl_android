@@ -1,26 +1,42 @@
 package com.example.app_sellbooks.Admin;
 
 import android.os.Bundle;
+import android.widget.ImageButton;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 
 import com.example.app_sellbooks.R;
+import com.google.android.material.navigation.NavigationView;
 
 public class HomeAdmin extends AppCompatActivity {
+
+    private DrawerLayout drawerLayout;
+    private ImageButton btn_menu, btnSearch;
+    private NavigationView navigationView;
+    private NavigationHandler navigationHandler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_home_admin);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+
+        // Ánh xạ view
+        drawerLayout = findViewById(R.id.main);
+        btn_menu = findViewById(R.id.btn_menu);
+        navigationView = findViewById(R.id.nv_admin);
+
+        // Xử lý mở menu
+        btn_menu.setOnClickListener(v -> drawerLayout.open());
+
+        // Khởi tạo navigation handler
+        navigationHandler = new NavigationHandler(this);
+        navigationView.setNavigationItemSelectedListener(item -> {
+            boolean handled = navigationHandler.onNavigationItemSelected(item);
+            drawerLayout.close(); // Đóng drawer sau khi chọn
+            return handled;
         });
+
+
     }
 }
