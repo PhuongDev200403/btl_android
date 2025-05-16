@@ -53,6 +53,8 @@ public class OrderActivity extends BaseActivity {
                     String dateOrder = snap.child("dateOrder").getValue(String.class);
                     String dateReceive = snap.child("dateReceive").getValue(String.class);
                     String status = snap.child("status").getValue(String.class);
+                    String paymentMethod = snap.child("paymentMethod").getValue(String.class);
+                    String address = snap.child("address").getValue(String.class);
                     Double totalAmount = snap.child("totalAmount").getValue(Double.class);
                     String userId = snap.child("userId").getValue(String.class);
 
@@ -67,7 +69,7 @@ public class OrderActivity extends BaseActivity {
                         }
 
                         // Tạo Order và thêm vào danh sách
-                        Order order = new Order(dateOrder, dateReceive, status, totalAmount, booksList, userId);
+                        Order order = new Order(dateOrder, dateReceive, status, paymentMethod, address, totalAmount, booksList, userId);
                         orderList.add(order);
                     }
                 }

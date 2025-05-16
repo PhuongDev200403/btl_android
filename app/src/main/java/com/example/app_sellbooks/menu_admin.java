@@ -18,12 +18,14 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
+import com.example.app_sellbooks.Admin.ManageBooks;
 import com.google.android.material.navigation.NavigationView;
 
 public class menu_admin extends AppCompatActivity {
     DrawerLayout drawerLayout;
     ImageButton btn_menu;
     NavigationView nv_admin;
+    Intent intent;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,6 +61,8 @@ public class menu_admin extends AppCompatActivity {
                 }
 
                 if(itemId==R.id.naviProductManagement){
+                    intent = new Intent(menu_admin.this, ManageBooks.class);
+                    startActivity(intent);
                     Toast.makeText(menu_admin.this, "Product Management Clicked", Toast.LENGTH_LONG).show();
                 }
 

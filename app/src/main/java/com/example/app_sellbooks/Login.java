@@ -80,7 +80,7 @@ public class Login extends AppCompatActivity {
                                 Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show();
 
                                 if ("admin".equals(role)) {
-                                    startActivity(new Intent(this, com.example.app_sellbooks.Admin.HomeAdmin.class));
+                                    startActivity(new Intent(this, com.example.app_sellbooks.menu_admin.class));
                                 } else {
                                     startActivity(new Intent(this, com.example.app_sellbooks.Client.HomeActivity.class));
                                 }
