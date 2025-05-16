@@ -108,13 +108,11 @@ public class BooksAdapter extends RecyclerView.Adapter<BooksAdapter.BookViewHold
             edtPrice.setText(String.valueOf(books.getPrice()));
             edtQuantity.setText(String.valueOf(books.getQuantity()));
             editDes.setText(books.getDescription());
-
             Glide.with(context).load(books.getImageUrl()).into(imvBookDetail);
 
             imvBookDetail.setOnClickListener(view -> {
                 Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-                imagePickerLauncher.launch(intent);
-                // Gán sự kiện chọn ảnh vào biến selectedImageUri (ở Activity xử lý onActivityResult)
+                imagePickerLauncher.launch(intent); // selectedImageUri phải là biến toàn cục trong Adapter
             });
 
             new AlertDialog.Builder(context)
@@ -126,28 +124,47 @@ public class BooksAdapter extends RecyclerView.Adapter<BooksAdapter.BookViewHold
                         int newQuantity = Integer.parseInt(edtQuantity.getText().toString());
                         String newDes = editDes.getText().toString();
 
+                        DatabaseReference booksRef = FirebaseDatabase.getInstance()
+                                .getReference("books")
+                                .child(books.getBook_id());
+
                         if (selectedImageUri != null) {
-                            uploadToImgur(selectedImageUri, newImageUrl -> {
+                            uploadToImgbb(selectedImageUri, newImageUrl -> {
                                 books.setImageUrl(newImageUrl);
                                 books.setTitle(newName);
                                 books.setPrice(newPrice);
                                 books.setQuantity(newQuantity);
                                 books.setDescription(newDes);
-                                notifyItemChanged(position);
-                                Toast.makeText(context, "Cập nhật thành công", Toast.LENGTH_SHORT).show();
+
+                                booksRef.setValue(books).addOnCompleteListener(task -> {
+                                    if (task.isSuccessful()) {
+                                        notifyItemChanged(holder.getAdapterPosition());
+                                        Toast.makeText(context, "Cập nhật thành công", Toast.LENGTH_SHORT).show();
+                                    } else {
+                                        Toast.makeText(context, "Lỗi khi cập nhật dữ liệu", Toast.LENGTH_SHORT).show();
+                                    }
+                                });
                             });
                         } else {
                             books.setTitle(newName);
                             books.setPrice(newPrice);
                             books.setQuantity(newQuantity);
                             books.setDescription(newDes);
-                            notifyItemChanged(position);
-                            Toast.makeText(context, "Cập nhật thành công", Toast.LENGTH_SHORT).show();
+
+                            booksRef.setValue(books).addOnCompleteListener(task -> {
+                                if (task.isSuccessful()) {
+                                    notifyItemChanged(holder.getAdapterPosition());
+                                    Toast.makeText(context, "Cập nhật thành công", Toast.LENGTH_SHORT).show();
+                                } else {
+                                    Toast.makeText(context, "Lỗi khi cập nhật dữ liệu", Toast.LENGTH_SHORT).show();
+                                }
+                            });
                         }
                     })
                     .setNegativeButton("Hủy", null)
                     .show();
         });
+
         holder.btnDelete.setOnClickListener(v -> {
             String keyToDelete = books.getBook_id();
             new AlertDialog.Builder(context)
@@ -158,8 +175,9 @@ public class BooksAdapter extends RecyclerView.Adapter<BooksAdapter.BookViewHold
                         myRef.child(keyToDelete).removeValue()
                                 .addOnSuccessListener(aVoid -> {
                                     Toast.makeText(context, "Đã xoá", Toast.LENGTH_SHORT).show();
-                                    ArrProduct.remove(position);  // Xóa phần tử trong danh sách
-                                    notifyItemRemoved(position);  // Cập nhật giao diện sau khi xóa
+                                    ArrProduct.remove(holder.getAdapterPosition()); // Dùng đúng vị trí hiện tại
+                                    notifyItemRemoved(holder.getAdapterPosition());
+                                    notifyItemRangeChanged(holder.getAdapterPosition(), ArrProduct.size());
                                 })
                                 .addOnFailureListener(e -> {
                                     Toast.makeText(context, "Lỗi khi xoá", Toast.LENGTH_SHORT).show();
@@ -169,6 +187,7 @@ public class BooksAdapter extends RecyclerView.Adapter<BooksAdapter.BookViewHold
                     .show();
         });
 
+
     }
 
     @Override
@@ -176,39 +195,59 @@ public class BooksAdapter extends RecyclerView.Adapter<BooksAdapter.BookViewHold
         return ArrProduct.size();
     }
 
-    private void uploadToImgur(Uri uri, Consumer<String> onUrlReceived) {
+    private void uploadToImgbb(Uri uri, Consumer<String> onUrlReceived) {
         try {
             InputStream inputStream = context.getContentResolver().openInputStream(uri);
             byte[] imageBytes = new byte[inputStream.available()];
             inputStream.read(imageBytes);
+            inputStream.close();
+
             String base64Image = Base64.encodeToString(imageBytes, Base64.DEFAULT);
 
             OkHttpClient client = new OkHttpClient();
+
             RequestBody requestBody = new FormBody.Builder()
                     .add("image", base64Image)
                     .build();
 
+            String apiKey = "8646469b8ffe8eada8c20ba99b0fde76"; // Thay bằng API key thật của bạn
             Request request = new Request.Builder()
-                    .url("https://api.imgur.com/3/image")
-                    .addHeader("Authorization", "Client-ID 4524fd8a59cd863")
+                    .url("https://api.imgbb.com/1/upload?key=" + apiKey)
                     .post(requestBody)
                     .build();
+
+            Handler mainHandler = new Handler(Looper.getMainLooper());
 
             client.newCall(request).enqueue(new Callback() {
                 @Override
                 public void onFailure(Call call, IOException e) {
-                    new Handler(Looper.getMainLooper()).post(() ->
+                    mainHandler.post(() ->
                             Toast.makeText(context, "Lỗi tải ảnh", Toast.LENGTH_SHORT).show());
                 }
 
                 @Override
                 public void onResponse(Call call, Response response) throws IOException {
+                    if (!response.isSuccessful()) {
+                        mainHandler.post(() ->
+                                Toast.makeText(context, "Lỗi phản hồi từ Imgbb", Toast.LENGTH_SHORT).show());
+                        return;
+                    }
+
+                    String responseBody = response.body().string();
+
                     try {
-                        JSONObject json = new JSONObject(response.body().string());
-                        String link = json.getJSONObject("data").getString("link");
-                        new Handler(Looper.getMainLooper()).post(() -> onUrlReceived.accept(link));
+                        JSONObject json = new JSONObject(responseBody);
+                        if (json.getBoolean("success")) {
+                            String link = json.getJSONObject("data").getString("url");
+                            mainHandler.post(() -> onUrlReceived.accept(link));
+                        } else {
+                            mainHandler.post(() ->
+                                    Toast.makeText(context, "Upload ảnh không thành công", Toast.LENGTH_SHORT).show());
+                        }
                     } catch (JSONException e) {
                         e.printStackTrace();
+                        mainHandler.post(() ->
+                                Toast.makeText(context, "Phản hồi không hợp lệ", Toast.LENGTH_SHORT).show());
                     }
                 }
             });
@@ -216,7 +255,9 @@ public class BooksAdapter extends RecyclerView.Adapter<BooksAdapter.BookViewHold
         } catch (IOException e) {
             e.printStackTrace();
         }
-    }
+
+
+}
 
     public void setSelectedImageUri(Uri uri) {
         this.selectedImageUri = uri;

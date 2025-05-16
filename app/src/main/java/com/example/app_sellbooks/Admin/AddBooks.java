@@ -84,7 +84,7 @@ public class AddBooks extends AppCompatActivity {
 
                 if (imageUri != null) {
                     // Tải ảnh lên ngay khi nhấn Save
-                    uploadToImgur(imageUri, link -> {
+                    uploadToImgbb(imageUri, link -> {
                         uploadedImageUrl = link;
                         newBook.setImageUrl(uploadedImageUrl);
 
@@ -108,46 +108,63 @@ public class AddBooks extends AppCompatActivity {
             });
         }
 
-        private void uploadToImgur(Uri uri, Consumer<String> onUrlReceived) {
-            try {
-                InputStream inputStream = getContentResolver().openInputStream(uri);
-                byte[] imageBytes = new byte[inputStream.available()];
-                inputStream.read(imageBytes);
-                String base64Image = Base64.encodeToString(imageBytes, Base64.DEFAULT);
+    private void uploadToImgbb(Uri uri, Consumer<String> onUrlReceived) {
+        try {
+            InputStream inputStream = getContentResolver().openInputStream(uri);
+            byte[] imageBytes = new byte[inputStream.available()];
+            inputStream.read(imageBytes);
+            inputStream.close();
 
-                OkHttpClient client = new OkHttpClient();
-                RequestBody requestBody = new FormBody.Builder()
-                        .add("image", base64Image)
-                        .build();
+            String base64Image = Base64.encodeToString(imageBytes, Base64.DEFAULT);
 
-                Request request = new Request.Builder()
-                        .url("https://api.imgur.com/3/image")
-                        .addHeader("Authorization", "Client-ID 4524fd8a59cd863")
-                        .post(requestBody)
-                        .build();
+            OkHttpClient client = new OkHttpClient();
 
-                client.newCall(request).enqueue(new Callback() {
-                    @Override
-                    public void onFailure(Call call, IOException e) {
-                        runOnUiThread(() -> Toast.makeText(AddBooks.this, "Lỗi tải ảnh", Toast.LENGTH_SHORT).show());
+            RequestBody requestBody = new FormBody.Builder()
+                    .add("image", base64Image)
+                    .build();
+
+            String apiKey = "8646469b8ffe8eada8c20ba99b0fde76"; // Thay bằng API key thật của bạn
+            Request request = new Request.Builder()
+                    .url("https://api.imgbb.com/1/upload?key=" + apiKey)
+                    .post(requestBody)
+                    .build();
+
+            client.newCall(request).enqueue(new Callback() {
+                @Override
+                public void onFailure(Call call, IOException e) {
+                    runOnUiThread(() -> Toast.makeText(AddBooks.this, "Lỗi tải ảnh", Toast.LENGTH_SHORT).show());
+                }
+
+                @Override
+                public void onResponse(Call call, Response response) throws IOException {
+                    if (!response.isSuccessful()) {
+                        runOnUiThread(() -> Toast.makeText(AddBooks.this, "Lỗi phản hồi từ Imgbb", Toast.LENGTH_SHORT).show());
+                        return;
                     }
 
-                    @Override
-                    public void onResponse(Call call, Response response) throws IOException {
-                        try {
-                            JSONObject json = new JSONObject(response.body().string());
-                            String link = json.getJSONObject("data").getString("link");
+                    String responseBody = response.body().string();
+
+                    try {
+                        JSONObject json = new JSONObject(responseBody);
+                        if (json.getBoolean("success")) {
+                            String link = json.getJSONObject("data").getString("url");
                             runOnUiThread(() -> onUrlReceived.accept(link));
-                        } catch (JSONException e) {
-                            e.printStackTrace();
+                        } else {
+                            runOnUiThread(() -> Toast.makeText(AddBooks.this, "Upload ảnh không thành công", Toast.LENGTH_SHORT).show());
                         }
+                    } catch (JSONException e) {
+                        e.printStackTrace();
+                        runOnUiThread(() -> Toast.makeText(AddBooks.this, "Phản hồi không hợp lệ", Toast.LENGTH_SHORT).show());
                     }
-                });
+                }
+            });
 
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
+
+}
+
 
 

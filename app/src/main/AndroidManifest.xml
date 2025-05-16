@@ -34,6 +34,13 @@
             </intent-filter>
         </activity> <!-- Các activity còn lại -->
         <activity
+            android:name=".Admin.ManageBooks"
+            android:exported="false" />
+
+        <activity
+            android:name=".Admin.AddBooks"
+            android:exported="false" />
+        <activity
             android:name=".Register"
             android:exported="false" />
         <activity
@@ -50,6 +57,9 @@
             android:exported="false" />
         <activity
             android:name=".Client.DetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".menu_admin"
             android:exported="false" />
     </application>
 
