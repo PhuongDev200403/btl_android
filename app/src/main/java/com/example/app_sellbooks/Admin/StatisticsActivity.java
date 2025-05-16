@@ -2,6 +2,7 @@ package com.example.app_sellbooks.Admin;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -161,46 +162,70 @@ public class StatisticsActivity extends AppCompatActivity {
             return;
         }
 
-        ordersRef.orderByChild("status").equalTo("Đã nhận")
-                .addListenerForSingleValueEvent(new ValueEventListener() {
+        ordersRef.addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         double totalRevenue = 0;
                         Map<String, ProductStat> productMap = new HashMap<>();
 
                         for (DataSnapshot orderSnap : snapshot.getChildren()) {
+//                            // Kiểm tra status
+                            String status = orderSnap.child("status").getValue(String.class);
+                            if (status == null || !status.toLowerCase().contains("đã nhận")) {
+                                continue;
+                            }
+
                             String dateOrder = orderSnap.child("dateOrder").getValue(String.class);
                             if (dateOrder == null) continue;
 
-                            if (!isDateMatch(dateOrder, filterType, finalYear, finalMonth, finalDay)) continue;
+                            if (!isDateMatch(dateOrder, filterType, finalYear, finalMonth, finalDay))
+                                continue;
 
                             // Tổng doanh thu đơn hàng
                             Double orderTotal = orderSnap.child("totalAmount").getValue(Double.class);
                             if (orderTotal != null) totalRevenue += orderTotal;
 
                             // Lấy booklist
-                            DataSnapshot booklistSnap = orderSnap.child("booklist");
-                            if (booklistSnap.exists()) {
-                                for (DataSnapshot bookSnap : booklistSnap.getChildren()) {
-                                    String productId = bookSnap.child("book_id").getValue(String.class);
-                                    String productName = bookSnap.child("title").getValue(String.class);
-                                    Long quantityLong = bookSnap.child("quantity").getValue(Long.class);
-                                    Double price = bookSnap.child("price").getValue(Double.class); // giả sử có trường price
+                            // Xử lý cả 2 trường hợp: có booklist và không có booklist
+//                            DataSnapshot booklistSnap = orderSnap.child("booklist");
+//                            if (booklistSnap.exists()) {
+//                                for (DataSnapshot bookSnap : booklistSnap.getChildren()) {
+//                                    String productId = bookSnap.child("book_id").getValue(String.class);
+//                                    if (productId == null) {
+//                                        productId = bookSnap.getKey(); // Sử dụng key tự động của Firebase
+//                                    }
+//                                    String productName = bookSnap.child("title").getValue(String.class);
+//                                    Long quantityLong = bookSnap.child("quantity").getValue(Long.class);
+//                                    Double price = bookSnap.child("price").getValue(Double.class); // giả sử có trường price
+//
+//                                    int quantity = quantityLong != null ? quantityLong.intValue() : 0;
+//                                    double productRevenue = (price != null) ? price * quantity : 0;
+//                                  int quantity = quantityLong.intValue();
+//                                  double productRevenue = price * quantity;
+//                                    if (productName == null || quantityLong == null || price == null) continue;
+//                                    int quantity = quantityLong.intValue();
+//                                    double productRevenue = price * quantity;
+//
+//                                    if (productMap.containsKey(productId)) {
+//                                        ProductStat ps = productMap.get(productId);
+//                                        ps.setSoldQuantity(ps.getSoldQuantity() + quantity);
+//                                        ps.setRevenue(ps.getRevenue() + productRevenue);
+//                                    } else {
+//                                        ProductStat ps = new ProductStat(productId, productName, quantity, productRevenue);
+//                                        productMap.put(productId, ps);
+//                                    }
+//                                }
+//                            }
 
-                                    int quantity = quantityLong != null ? quantityLong.intValue() : 0;
-                                    double productRevenue = (price != null) ? price * quantity : 0;
-
-                                    if (productId == null || productName == null || quantity == 0) continue;
-
-                                    if (productMap.containsKey(productId)) {
-                                        ProductStat ps = productMap.get(productId);
-                                        ps.setSoldQuantity(ps.getSoldQuantity() + quantity);
-                                        ps.setRevenue(ps.getRevenue() + productRevenue);
-                                    } else {
-                                        ProductStat ps = new ProductStat(productId, productName, quantity, productRevenue);
-                                        productMap.put(productId, ps);
-                                    }
+                            if (orderSnap.hasChild("booklist")) {
+                                // Đơn hàng nhiều sản phẩm
+//                                DataSnapshot booklistSnap = orderSnap.child("booklist");
+                                for (DataSnapshot bookSnap : orderSnap.child("booklist").getChildren()) {
+                                    processProduct(bookSnap, productMap);
                                 }
+                            } else if (orderSnap.hasChild("title")) {
+                                // Đơn hàng đơn sản phẩm (như "Sách Tiếng Trung")
+                                processProduct(orderSnap, productMap);
                             }
                         }
 
@@ -219,6 +244,34 @@ public class StatisticsActivity extends AppCompatActivity {
                         tvTotalRevenue.setText("Lỗi kết nối Firebase");
                     }
                 });
+    }
+
+
+    private void processProduct(DataSnapshot productSnap, Map<String, ProductStat> productMap) {
+        String productName = productSnap.child("title").getValue(String.class);
+        Long quantityLong = productSnap.child("quantity").getValue(Long.class);
+        Double price = productSnap.child("price").getValue(Double.class);
+
+        // Kiểm tra dữ liệu hợp lệ
+        if (productName == null || quantityLong == null || price == null) {
+            Log.w("StatDebug", "Thiếu dữ liệu sản phẩm: " + productSnap.getKey());
+            return;
+        }
+
+        int quantity = quantityLong.intValue();
+        double productRevenue = price * quantity;
+
+        // Dùng productName làm key để gộp thống kê các sản phẩm cùng tên
+        String productKey = productName;
+
+        if (productMap.containsKey(productKey)) {
+            ProductStat ps = productMap.get(productKey);
+            ps.setSoldQuantity(ps.getSoldQuantity() + quantity);
+            ps.setRevenue(ps.getRevenue() + productRevenue);
+        } else {
+            ProductStat ps = new ProductStat(productKey, productName, quantity, productRevenue);
+            productMap.put(productKey, ps);
+        }
     }
 
 
