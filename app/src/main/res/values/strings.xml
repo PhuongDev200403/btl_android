@@ -1,3 +1,7 @@
 <resources>
-    <string name="app_name">App_SellBooks</string>
+    <string name="app_name">Shoppe Fake</string>
+    <string-array name="roles_array">
+        <item>user</item>
+        <item>admin</item>
+    </string-array>
 </resources>

@@ -9,7 +9,7 @@
     android:background="@drawable/bg_item"
     android:elevation="2dp">
 
-    <!-- Ảnh bìa sách -->
+
     <ImageView
         android:id="@+id/imv_item"
         android:layout_width="75dp"
