@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">App_SellBooks</string>
+
+    <string-array name="time_filter_options">
+        <item>Ngày</item>
+        <item>Tháng</item>
+        <item>Năm</item>
+    </string-array>
+
 </resources>

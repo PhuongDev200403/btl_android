@@ -17,7 +17,7 @@ import java.util.List;
 
 public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHolder> {
 
-     List<Product> list;
+    List<Product> list;
     Context context;
 
     public ProductAdapter(List<Product> list, Context context) {

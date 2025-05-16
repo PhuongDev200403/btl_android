@@ -8,12 +8,13 @@
     android:fitsSystemWindows="true"
     tools:context=".Admin.StatisticsActivity">
 
-    <!-- Phần nội dung chính -->
+    <!-- Nội dung chính -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
 
+        <!-- Toolbar chứa nút menu -->
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
@@ -24,16 +25,57 @@
             <ImageButton
                 android:id="@+id/btn_menu"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:src="@drawable/menu"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:layout_gravity="start" />
+                android:layout_gravity="start"
+                android:contentDescription="Menu" />
         </androidx.appcompat.widget.Toolbar>
 
-        <TextView
+        <!-- Spinner chọn loại thời gian: Ngày, Tháng, Năm -->
+        <Spinner
+            android:id="@+id/spinner_time_filter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" />
+
+        <!-- Nhập thời gian cụ thể -->
+        <EditText
+            android:id="@+id/et_custom_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Nhập thời gian (VD: 16-05-2025)"
+            android:inputType="text"
+            android:layout_marginTop="8dp" />
+
+        <!-- Nút thống kê -->
+        <Button
+            android:id="@+id/btn_submit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Xin chào" />
+            android:text="Thống kê"
+            android:layout_gravity="center"
+            android:layout_marginTop="8dp" />
+
+        <!-- Hiển thị tổng doanh thu -->
+        <TextView
+            android:id="@+id/tv_total_revenue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tổng doanh thu: 0 VND"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:padding="8dp"
+            android:layout_marginTop="12dp" />
+
+        <!-- Danh sách sản phẩm bán chạy -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_best_selling_products"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:padding="8dp"
+            android:clipToPadding="false" />
     </LinearLayout>
 
     <!-- Navigation Drawer -->
@@ -44,5 +86,4 @@
         android:layout_gravity="start"
         app:menu="@menu/drawer_items_admin"
         app:headerLayout="@layout/drawer_header" />
-
 </androidx.drawerlayout.widget.DrawerLayout>
