@@ -8,7 +8,7 @@
         <item
             android:icon="@drawable/menu_book"
             android:id="@+id/naviListBooks"
-            android:title="List Books" />
+            android:title="Home Admin" />
 
     </group>
 
