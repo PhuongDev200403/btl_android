@@ -36,5 +36,6 @@ public class StatisticsActivity extends AppCompatActivity {
             drawerLayout.close();
             return handled;
         });
+
     }
 }

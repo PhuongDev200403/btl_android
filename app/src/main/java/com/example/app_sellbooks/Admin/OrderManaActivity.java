@@ -1,6 +1,7 @@
 package com.example.app_sellbooks.Admin;
 
 import android.os.Bundle;
+import android.widget.ImageButton;
 import android.widget.ListView;
 import android.widget.Toast;
 
@@ -9,10 +10,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 
 import com.example.app_sellbooks.Client.Books;
 import com.example.app_sellbooks.Client.Order;
 import com.example.app_sellbooks.R;
+import com.google.android.material.navigation.NavigationView;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -24,6 +27,10 @@ import java.util.List;
 import java.util.Map;
 
 public class OrderManaActivity extends AppCompatActivity {
+    private DrawerLayout drawerLayout;
+    private ImageButton btn_menu;
+    private NavigationView navigationView;
+    private NavigationHandler navigationHandler;
 
     private ListView listViewOrders;
     private OrderManaAdapter adapter;
@@ -43,6 +50,21 @@ public class OrderManaActivity extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
+        });
+        // Ánh xạ view
+        drawerLayout = findViewById(R.id.main);
+        btn_menu = findViewById(R.id.btn_menu);
+        navigationView = findViewById(R.id.nv_admin);
+
+        // Mở menu khi click nút
+        btn_menu.setOnClickListener(v -> drawerLayout.open());
+
+        // Khởi tạo NavigationHandler
+        navigationHandler = new NavigationHandler(this);
+        navigationView.setNavigationItemSelectedListener(item -> {
+            boolean handled = navigationHandler.onNavigationItemSelected(item);
+            drawerLayout.close();
+            return handled;
         });
 
         listViewOrders = findViewById(R.id.listViewOrders);
