@@ -10,6 +10,7 @@
     tools:context=".Admin.HomeAdmin">
 
     <include
+        android:id="@+id/main_content"
         layout="@layout/activity_main_content"/>
 
     <com.google.android.material.navigation.NavigationView
@@ -19,5 +20,6 @@
         app:menu="@menu/drawer_items_admin"
         app:headerLayout="@layout/drawer_header"
         android:layout_gravity="start"/>
+
 
 </androidx.drawerlayout.widget.DrawerLayout>
