@@ -16,6 +16,9 @@
             android:name=".Client.OrderActivity"
             android:exported="false" />
         <activity
+            android:name=".Client.AccountActivity"
+            android:exported="false" />
+        <activity
             android:name=".Client.OrderDetailActivity"
             android:exported="false" />
         <activity

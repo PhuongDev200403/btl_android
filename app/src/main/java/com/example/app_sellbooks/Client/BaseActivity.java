@@ -44,12 +44,15 @@ public abstract class BaseActivity extends AppCompatActivity {
                     overridePendingTransition(0, 0);
                     return true;
                 } else if (id == R.id.nav_profile && getBottomNavItemId() != R.id.nav_profile) {
-                    FirebaseAuth.getInstance().signOut();
-                    Intent intent = new Intent(this, Login.class);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                    finish();
+                    startActivity(new Intent(this, AccountActivity.class));
+                    overridePendingTransition(0, 0);
                     return true;
+//                    FirebaseAuth.getInstance().signOut();
+//                    Intent intent = new Intent(this, Login.class);
+//                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+//                    startActivity(intent);
+//                    finish();
+//                    return true;
                 }
 
                 return false;

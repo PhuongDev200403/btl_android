@@ -11,6 +11,8 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.example.app_sellbooks.R;
+
+import java.text.BreakIterator;
 import java.util.List;
 
 public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> {
@@ -33,8 +35,10 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Order order = orderList.get(position);
 
-        holder.txtDate.setText("Đặt: " + order.getDateOrder() + " | Nhận: " + order.getDateReceive());
+        holder.txtDate.setText("Đặt: " + order.getDateOrder() + "\nNhận: " + order.getDateReceive());
         holder.txtStatus.setText(order.getStatus());
+        holder.txtDelivery.setText("Hình thức: " + order.getPaymentMethod());
+        holder.txtAddress.setText("Địa chỉ: " + order.getAddress());
         holder.txtTotal.setText("Tổng: " + order.getTotalAmount() + "đ");
 
         if (!order.getBooklist().isEmpty()) {
@@ -45,7 +49,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
 
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, OrderDetailActivity.class);
-            intent.putExtra("order", order);  // Không dùng Gson nữa
+            intent.putExtra("order", order);
             context.startActivity(intent);
         });
     }
@@ -57,13 +61,15 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         ImageView image;
-        TextView txtDate, txtStatus, txtTotal;
+        TextView txtDate, txtStatus, txtTotal, txtDelivery, txtAddress;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             image = itemView.findViewById(R.id.imgBook);
             txtDate = itemView.findViewById(R.id.txtDate);
             txtStatus = itemView.findViewById(R.id.txtStatus);
+            txtDelivery = itemView.findViewById(R.id.txtDelivery);
+            txtAddress = itemView.findViewById(R.id.txtAddress);
             txtTotal = itemView.findViewById(R.id.txtTotal);
         }
     }
