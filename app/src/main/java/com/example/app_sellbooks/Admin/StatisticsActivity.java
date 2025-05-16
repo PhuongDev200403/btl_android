@@ -74,10 +74,12 @@ public class StatisticsActivity extends AppCompatActivity {
 
         btn_menu.setOnClickListener(v -> drawerLayout.open());
 
-        navigationView.setNavigationItemSelectedListener(item -> {
-            drawerLayout.close();
-            return true;
-        });
+//        navigationView.setNavigationItemSelectedListener(item -> {
+//            drawerLayout.close();
+//            return true;
+//        });
+        navigationView.setNavigationItemSelectedListener(new NavigationHandler(this));
+
 
         btnSubmit.setOnClickListener(v -> {
             int selectedFilter = spinnerTimeFilter.getSelectedItemPosition();
