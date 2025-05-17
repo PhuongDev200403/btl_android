@@ -6,17 +6,20 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.app_sellbooks.R;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.navigation.NavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -29,6 +32,10 @@ import java.util.List;
 
 public class ManageUsers extends AppCompatActivity {
 
+    private DrawerLayout drawerLayout;
+    private ImageButton btn_menu;
+    private NavigationView navigationView;
+    private NavigationHandler navigationHandler;
     private RecyclerView recyclerView;
     private DatabaseReference usersRef;
     private List<User> userList;
@@ -39,6 +46,21 @@ public class ManageUsers extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_manage_users);
+        // Ánh xạ view
+        drawerLayout = findViewById(R.id.main);
+        btn_menu = findViewById(R.id.btn_menu);
+        navigationView = findViewById(R.id.nv_admin);
+
+        // Mở menu khi click nút
+        btn_menu.setOnClickListener(v -> drawerLayout.open());
+
+        // Khởi tạo NavigationHandler
+        navigationHandler = new NavigationHandler(this);
+        navigationView.setNavigationItemSelectedListener(item -> {
+            boolean handled = navigationHandler.onNavigationItemSelected(item);
+            drawerLayout.close();
+            return handled;
+        });
 
         recyclerView = findViewById(R.id.rcvListUsers);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));

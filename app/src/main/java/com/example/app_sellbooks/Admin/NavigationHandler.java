@@ -43,6 +43,7 @@ public class NavigationHandler implements NavigationView.OnNavigationItemSelecte
 
         if (itemId == R.id.naviUserManagement) {
             Toast.makeText(activity, "Users Management Clicked", Toast.LENGTH_SHORT).show();
+            activity.startActivity(new Intent(activity, ManageUsers.class));
         }
 
         if (itemId == R.id.naviStatistics) {
