@@ -21,7 +21,7 @@ import com.google.firebase.database.FirebaseDatabase;
 
 public class Login extends AppCompatActivity {
 
-    EditText etEmail, etPassword;
+    EditText etEmail, etPassword, edtTest;
     Button btnLogin, btnRegister;
     FirebaseAuth mAuth;
     DatabaseReference mDatabase;
