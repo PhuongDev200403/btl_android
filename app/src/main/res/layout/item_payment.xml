@@ -18,7 +18,7 @@
         android:layout_height="wrap_content">
 
         <TextView
-            android:id="@+id/item_name"
+            android:id="@+id/item_orderId"
             android:text="Tên sách"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -27,7 +27,7 @@
             android:layout_marginBottom="5dp"/>
 
         <TextView
-            android:id="@+id/item_quantity"
+            android:id="@+id/txt_name"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:text="Số lượng: 1"/>

@@ -33,14 +33,17 @@ public class NavigationHandler implements NavigationView.OnNavigationItemSelecte
 
         if (itemId == R.id.naviProductManagement) {
             Toast.makeText(activity, "Product Management Clicked", Toast.LENGTH_SHORT).show();
+            activity.startActivity(new Intent(activity, ManageBooks.class));
         }
 
         if (itemId == R.id.naviOrderManagement) {
             Toast.makeText(activity, "Order Management Clicked", Toast.LENGTH_SHORT).show();
+            activity.startActivity(new Intent(activity, OrderManaActivity.class));
         }
 
         if (itemId == R.id.naviUserManagement) {
             Toast.makeText(activity, "Users Management Clicked", Toast.LENGTH_SHORT).show();
+            activity.startActivity(new Intent(activity, ManageUsers.class));
         }
 
         if (itemId == R.id.naviStatistics) {

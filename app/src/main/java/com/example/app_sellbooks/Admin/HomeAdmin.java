@@ -1,25 +1,13 @@
 package com.example.app_sellbooks.Admin;
 
 import android.os.Bundle;
-import android.view.View;
-import android.widget.EditText;
 import android.widget.ImageButton;
-import android.text.TextUtils;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.app_sellbooks.Client.Product;
-import com.example.app_sellbooks.Client.ProductAdapter;
 import com.example.app_sellbooks.R;
 import com.google.android.material.navigation.NavigationView;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.FirebaseDatabase;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class HomeAdmin extends AppCompatActivity {
 

@@ -38,6 +38,7 @@ public class DetailActivity extends AppCompatActivity {
     BottomNavigationView bottomNav;
     ArrayList<Books> arr_books = new ArrayList<>();
     int current_quantity = 1;
+    int stock = 0;
     String url_image ="";
     String bookId="";
     Intent intent;
@@ -63,8 +64,10 @@ public class DetailActivity extends AppCompatActivity {
                 arr_books.clear();
                 intent = getIntent();
                 bookId = intent.getStringExtra("book_id");
+
                 for (DataSnapshot data : snapshot.getChildren()) {
                     Books book = data.getValue(Books.class);
+
                     if (book != null) {
                         arr_books.add(book);
                         // Nếu id là "book1" thì hiển thị lên
@@ -80,6 +83,7 @@ public class DetailActivity extends AppCompatActivity {
                             Glide.with(DetailActivity.this)
                                     .load(book.getImageUrl())
                                     .into(detail_image);
+                            stock = book.getQuantity();
                         }
                        /* myData.child("book1").setValue(book);*/
                     }
@@ -95,8 +99,15 @@ public class DetailActivity extends AppCompatActivity {
         btn_plus.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                current_quantity++;
-                d_quantity.setText(String.valueOf(current_quantity)); // Cập nhật hiển thị
+                if(current_quantity<stock)
+                {
+                    current_quantity++;
+                    d_quantity.setText(String.valueOf(current_quantity)); // Cập nhật hiển thị
+                }
+               else {
+
+                    Toast.makeText(DetailActivity.this, "Số lươợng hàng không đủ", Toast.LENGTH_SHORT).show();
+                }
 
                 // Cập nhật lên Firebase
                 /*FirebaseDatabase.getInstance().getReference("books")
