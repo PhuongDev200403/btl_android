@@ -7,11 +7,24 @@
     android:layout_height="match_parent"
     tools:openDrawer="start"
     android:fitsSystemWindows="True"
-    tools:context=".Admin.HomeAdmin">
+    tools:context=".Admin.HomeAdmin"
+    android:background="@drawable/admin_background">
 
     <include
         android:id="@+id/main_content"
         layout="@layout/activity_main_content"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="HOME ADMIN"
+        android:layout_marginRight="100dp"
+        android:layout_marginLeft="100dp"
+        android:layout_marginBottom="400dp"
+        android:gravity="center"
+        android:textStyle="bold"
+        android:textSize="50dp"
+        android:textColor="@android:color/holo_green_dark"/>
 
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/nv_admin"
