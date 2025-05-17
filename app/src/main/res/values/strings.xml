@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">App_SellBooks</string>
+    <string name="app_name">Bán sách online</string>
 
     <string-array name="time_filter_options">
         <item>Ngày</item>
