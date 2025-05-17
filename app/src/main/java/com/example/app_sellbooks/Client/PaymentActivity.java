@@ -75,10 +75,24 @@ public class PaymentActivity extends AppCompatActivity {
                 String paymentMethod = paymentMethodGroup.getCheckedRadioButtonId() == R.id.radioCOD
                         ? "Trả tiền khi nhận hàng" : "Chuyển khoản ngân hàng";
 
-                if (phone.isEmpty() || address.isEmpty()) {
-                    Toast.makeText(this, "Vui lòng nhập đầy đủ thông tin", Toast.LENGTH_SHORT).show();
+                if (phone.isEmpty()) {
+                    Toast.makeText(this, "Vui lòng nhập số điện thoại", Toast.LENGTH_SHORT).show();
                     return;
                 }
+                if (!phone.matches("\\d{9,11}")) {
+                    Toast.makeText(this, "Số điện thoại không hợp lệ", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                if (address.isEmpty()) {
+                    Toast.makeText(this, "Vui lòng nhập địa chỉ", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (address.length() < 5) {
+                    Toast.makeText(this, "Địa chỉ quá ngắn", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
 
                 new AlertDialog.Builder(PaymentActivity.this)
                         .setTitle("Xác nhận đặt hàng")
@@ -139,6 +153,7 @@ public class PaymentActivity extends AppCompatActivity {
                 }
 
                 Toast.makeText(PaymentActivity.this, "Đặt hàng thành công", Toast.LENGTH_SHORT).show();
+                setResult(RESULT_OK);
                 finish();
             } else {
                 Toast.makeText(PaymentActivity.this, "Lỗi khi lưu đơn hàng", Toast.LENGTH_SHORT).show();

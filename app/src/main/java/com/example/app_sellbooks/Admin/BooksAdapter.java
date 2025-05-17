@@ -29,6 +29,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.example.app_sellbooks.Client.Books;
 import com.example.app_sellbooks.R;
+import com.example.app_sellbooks.ValidatorUtils;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
@@ -122,10 +123,27 @@ public class BooksAdapter extends RecyclerView.Adapter<BooksAdapter.BookViewHold
                     .setTitle("Chỉnh sửa sách")
                     .setView(dialogView)
                     .setPositiveButton("Lưu", (dialog, which) -> {
-                        String newName = edtName.getText().toString();
-                        double newPrice = Double.parseDouble(edtPrice.getText().toString());
-                        int newQuantity = Integer.parseInt(edtQuantity.getText().toString());
-                        String newDes = editDes.getText().toString();
+                        if (ValidatorUtils.isEmpty(edtName)) {
+                            edtName.setError("Tên không được để trống");
+                            return;
+                        }
+                        if (ValidatorUtils.isEmpty(edtPrice) || !ValidatorUtils.isNumeric(edtPrice)) {
+                            edtPrice.setError("Giá không hợp lệ");
+                            return;
+                        }
+                        if (ValidatorUtils.isEmpty(edtQuantity) || !ValidatorUtils.isInteger(edtQuantity)) {
+                            edtQuantity.setError("Số lượng không hợp lệ");
+                            return;
+                        }
+                        if (ValidatorUtils.isEmpty(editDes)) {
+                            editDes.setError("Mô tả không được để trống");
+                            return;
+                        }
+
+                        String newName = edtName.getText().toString().trim();
+                        double newPrice = Double.parseDouble(edtPrice.getText().toString().trim());
+                        int newQuantity = Integer.parseInt(edtQuantity.getText().toString().trim());
+                        String newDes = editDes.getText().toString().trim();
 
                         DatabaseReference booksRef = FirebaseDatabase.getInstance()
                                 .getReference("books")
@@ -164,6 +182,7 @@ public class BooksAdapter extends RecyclerView.Adapter<BooksAdapter.BookViewHold
                             });
                         }
                     })
+
                     .setNegativeButton("Hủy", null)
                     .show();
         });

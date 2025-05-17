@@ -10,6 +10,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -35,6 +39,7 @@ public class CartsActivity extends BaseActivity {
     TextView txtTotal;
     Intent intent;
     BottomNavigationView bottomNav;
+    ActivityResultLauncher<Intent> paymentLauncher;
     @Override
     protected int getBottomNavItemId() {
         return R.id.nav_cart;
@@ -52,6 +57,19 @@ public class CartsActivity extends BaseActivity {
         });
         setupBottomNavigation();
         MyMapping();
+//        Sử dụng intent trả về
+        paymentLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                new ActivityResultCallback<ActivityResult>() {
+                    @Override
+                    public void onActivityResult(ActivityResult result) {
+                        if (result.getResultCode() == RESULT_OK) {
+                            reloadCart(); // gọi lại load giỏ hàng nếu đặt hàng thành công
+                        }
+                    }
+                }
+        );
+
         // 1. Khởi tạo ListView
         lv = findViewById(R.id.listview); // Đảm bảo bạn có ListView với id này trong layout activity_carts.xml
 
@@ -110,9 +128,11 @@ public class CartsActivity extends BaseActivity {
                 }
 
                 Intent paymentIntent = new Intent(CartsActivity.this, PaymentActivity.class);
+
                 paymentIntent.putParcelableArrayListExtra("bookList", selectedBooks);  // Truyền danh sách sách đã chọn
                 paymentIntent.putExtra("user_id", FirebaseAuth.getInstance().getCurrentUser().getUid());
-                startActivity(paymentIntent);
+                paymentLauncher.launch(paymentIntent);
+
             }
         });
 
@@ -132,6 +152,33 @@ public class CartsActivity extends BaseActivity {
         }
         txtTotal.setText("Tổng: " + total + "đ"); // hoặc dùng String.format nếu muốn format đẹp
     }
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 100 && resultCode == RESULT_OK) {
+            reloadCart(); // gọi lại hàm này để load dữ liệu mới từ Firebase
+        }
+    }
+    public void reloadCart() {
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser != null) {
+            String uid = currentUser.getUid();
+            DatabaseReference myData = FirebaseDatabase.getInstance().getReference("carts").child(uid).child("booklist");
+            myData.get().addOnSuccessListener(snapshot -> {
+                ListBook.clear();
+                for (DataSnapshot bookSnapshot : snapshot.getChildren()) {
+                    Books book = bookSnapshot.getValue(Books.class);
+                    if (book != null) {
+                        ListBook.add(book);
+                    }
+                }
+                myArrAdapter.notifyDataSetChanged();
+                updateTotal();
+            });
+        }
+    }
+
+
 
 
 }
